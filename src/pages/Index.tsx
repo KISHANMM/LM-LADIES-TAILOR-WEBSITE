@@ -1,0 +1,420 @@
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Calendar, Phone, Image, Star, ChevronDown } from "lucide-react";
+import heroBg from "@/assets/hero-bridal.jpg";
+import bridalBg from "@/assets/bridal-spotlight.jpg";
+import aboutImg from "@/assets/about-studio.jpg";
+import { useInView, useCountUp } from "@/hooks/useAnimations";
+import {
+  Scissors,
+  Sparkles,
+  Ruler,
+  Clock,
+  Crown,
+  Gem,
+  Heart,
+} from "lucide-react";
+
+/* ─── Hero Section ─── */
+const Hero = () => (
+  <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <div
+      className="absolute inset-0 bg-cover bg-center"
+      style={{ backgroundImage: `url(${heroBg})` }}
+    />
+    <div className="absolute inset-0 bg-gradient-to-b from-midnight/80 via-maroon-dark/70 to-midnight/90" />
+    <div className="relative z-10 container mx-auto px-4 text-center">
+      <motion.p
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2 }}
+        className="font-accent text-3xl md:text-4xl text-secondary mb-4"
+      >
+        L.M. Ladies Tailor
+      </motion.p>
+      <motion.h1
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+        className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-6 leading-tight"
+      >
+        Luxury in Every Stitch
+      </motion.h1>
+      <motion.p
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.6 }}
+        className="text-primary-foreground/80 max-w-2xl mx-auto mb-10 text-lg"
+      >
+        5.0 Rated Ladies Tailoring Boutique in Hubli — Where Every Thread Tells a Story
+      </motion.p>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.8 }}
+        className="flex flex-col sm:flex-row items-center justify-center gap-4"
+      >
+        <Link
+          to="/booking"
+          className="flex items-center gap-2 rounded-full bg-maroon px-8 py-3.5 font-semibold text-primary-foreground shadow-maroon transition-transform hover:scale-105"
+        >
+          <Calendar className="h-4 w-4" /> Book Appointment
+        </Link>
+        <a
+          href="tel:+919916562127"
+          className="flex items-center gap-2 rounded-full border-2 border-secondary px-8 py-3 font-semibold text-secondary transition-all hover:bg-secondary hover:text-secondary-foreground"
+        >
+          <Phone className="h-4 w-4" /> Call Now
+        </a>
+        <Link
+          to="/gallery"
+          className="flex items-center gap-2 rounded-full border border-primary-foreground/30 px-8 py-3 text-primary-foreground/80 transition-all hover:border-secondary hover:text-secondary"
+        >
+          <Image className="h-4 w-4" /> View Gallery
+        </Link>
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2 }}
+        className="mt-12 flex items-center justify-center gap-6 text-sm text-primary-foreground/60"
+      >
+        <span className="flex items-center gap-1">
+          <Star className="h-4 w-4 text-secondary" fill="currentColor" /> 5.0 Google Rating
+        </span>
+        <span className="hidden sm:inline">•</span>
+        <span className="hidden sm:inline">110+ Happy Customers</span>
+        <span className="hidden sm:inline">•</span>
+        <span className="hidden sm:inline">12+ Years Experience</span>
+      </motion.div>
+    </div>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: 1.5, repeat: Infinity, repeatType: "reverse", duration: 1.5 }}
+      className="absolute bottom-8 left-1/2 -translate-x-1/2"
+    >
+      <ChevronDown className="h-6 w-6 text-secondary" />
+    </motion.div>
+  </section>
+);
+
+/* ─── Stats Counter ─── */
+const StatItem = ({ end, suffix, label }: { end: number; suffix: string; label: string }) => {
+  const { ref, inView } = useInView();
+  const count = useCountUp(end, 2000, inView);
+  return (
+    <div ref={ref} className="text-center">
+      <p className="font-heading text-4xl md:text-5xl font-bold text-maroon">
+        {count}{suffix}
+      </p>
+      <p className="text-sm text-muted-foreground mt-2">{label}</p>
+    </div>
+  );
+};
+
+/* ─── About Strip ─── */
+const AboutStrip = () => {
+  const { ref, inView } = useInView();
+  return (
+    <section className="py-24 bg-background">
+      <div ref={ref} className="container mx-auto px-4">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div className={`transition-all duration-700 ${inView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"}`}>
+            <img
+              src={aboutImg}
+              alt="L.M. Ladies Tailor studio"
+              className="rounded-2xl shadow-elegant w-full object-cover aspect-[4/3]"
+              loading="lazy"
+            />
+          </div>
+          <div className={`transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}>
+            <p className="font-accent text-2xl text-secondary mb-2">Our Story</p>
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-6">
+              Crafting Confidence Since 2012
+            </h2>
+            <p className="text-muted-foreground leading-relaxed mb-8">
+              At L.M. Ladies Tailor, we believe every woman deserves garments that fit perfectly
+              and make her feel extraordinary. With over 12 years of dedication to the art of
+              tailoring, we've become Hubli's most trusted name in luxury ladies' fashion.
+            </p>
+            <div className="grid grid-cols-3 gap-8 mb-8">
+              <StatItem end={4000} suffix="+" label="Outfits Crafted" />
+              <StatItem end={110} suffix="+" label="5-Star Reviews" />
+              <StatItem end={12} suffix="+" label="Years Excellence" />
+            </div>
+            <Link
+              to="/about"
+              className="inline-flex items-center gap-2 text-maroon font-semibold hover:text-gold-deep transition-colors"
+            >
+              Read Our Story →
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ─── Services Preview ─── */
+const services = [
+  { icon: Sparkles, title: "Designer Blouse", desc: "Custom patterns, all necklines, perfect fit", slug: "designer-blouse" },
+  { icon: Crown, title: "Bridal Blouse", desc: "Heavy work, embellishments, wedding-ready", slug: "bridal-blouse" },
+  { icon: Scissors, title: "Salwar Suits", desc: "Churidar, Patiala, Plazo & more styles", slug: "salwar-suits" },
+  { icon: Ruler, title: "Alterations", desc: "Expert alterations for the perfect fit", slug: "alterations" },
+  { icon: Gem, title: "Custom Fittings", desc: "Body-fitted precision stitching", slug: "custom-fittings" },
+  { icon: Heart, title: "Embroidery Work", desc: "Zardozi, Aari, Mirror work & more", slug: "embroidery" },
+];
+
+const ServicesPreview = () => {
+  const { ref, inView } = useInView();
+  return (
+    <section className="py-24 bg-gradient-blush">
+      <div ref={ref} className="container mx-auto px-4">
+        <div className="text-center mb-16">
+          <p className="font-accent text-2xl text-secondary mb-2">What We Offer</p>
+          <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground">
+            Our Craft, Your Confidence
+          </h2>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {services.map((service, i) => (
+            <div
+              key={service.slug}
+              className={`group rounded-2xl border border-border bg-card p-8 shadow-sm transition-all duration-500 hover:shadow-gold hover:-translate-y-1 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                }`}
+              style={{ transitionDelay: `${i * 100}ms` }}
+            >
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-maroon/10 text-maroon transition-colors group-hover:bg-maroon group-hover:text-primary-foreground">
+                <service.icon className="h-6 w-6" />
+              </div>
+              <h3 className="font-heading text-xl font-semibold text-foreground mb-2">
+                {service.title}
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">{service.desc}</p>
+              <Link
+                to={`/services`}
+                className="text-sm font-semibold text-maroon hover:text-gold-deep transition-colors"
+              >
+                Explore →
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ─── Bridal Spotlight ─── */
+const BridalSpotlight = () => (
+  <section
+    className="relative py-32 bg-cover bg-center bg-fixed"
+    style={{ backgroundImage: `url(${bridalBg})` }}
+  >
+    <div className="absolute inset-0 bg-midnight/70" />
+    <div className="relative z-10 container mx-auto px-4 text-center">
+      <p className="font-accent text-3xl text-secondary mb-4">Bridal Collection</p>
+      <h2 className="font-heading text-4xl md:text-6xl font-bold text-primary-foreground mb-6 max-w-3xl mx-auto">
+        Bridal Blouses That Tell Your Story
+      </h2>
+      <p className="text-primary-foreground/70 max-w-xl mx-auto mb-10 text-lg">
+        Every bride deserves perfection. Our master artisans create one-of-a-kind
+        bridal blouses with intricate handwork, premium fabrics, and timeless designs.
+      </p>
+      <Link
+        to="/services"
+        className="inline-flex items-center gap-2 btn-shimmer rounded-full px-10 py-4 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105 text-lg"
+      >
+        Explore Bridal Collection →
+      </Link>
+    </div>
+  </section>
+);
+
+/* ─── Why Choose Us ─── */
+const usps = [
+  { icon: Crown, title: "Master Craftsmanship", desc: "12+ years of perfecting the art of tailoring with meticulous attention to detail." },
+  { icon: Ruler, title: "Perfect Fit Guarantee", desc: "Every garment is measured, fitted, and adjusted until it's absolutely perfect." },
+  { icon: Gem, title: "Premium Fabrics Only", desc: "We work with only the finest fabrics sourced from trusted textile houses." },
+  { icon: Clock, title: "On-Time Delivery", desc: "We respect your time. Your garments are ready when promised, every time." },
+];
+
+const WhyChooseUs = () => {
+  const { ref, inView } = useInView();
+  return (
+    <section className="py-24 bg-background">
+      <div ref={ref} className="container mx-auto px-4">
+        <div className="text-center mb-16">
+          <p className="font-accent text-2xl text-secondary mb-2">Why Us</p>
+          <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground">
+            Why Choose L.M. Ladies Tailor
+          </h2>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {usps.map((usp, i) => (
+            <div
+              key={usp.title}
+              className={`text-center transition-all duration-600 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                }`}
+              style={{ transitionDelay: `${i * 150}ms` }}
+            >
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-gold shadow-gold text-primary-foreground">
+                <usp.icon className="h-7 w-7" />
+              </div>
+              <h3 className="font-heading text-xl font-semibold text-foreground mb-2">{usp.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{usp.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ─── Testimonials ─── */
+const testimonials = [
+  { name: "Bhargavi Naik", text: "I got 3 of my blouses got stitched here, all 3 fits perfectly fine. The ari work is exactly what I wanted. Very happy with the service.", rating: 5 },
+  { name: "Suhas Savant", text: "Very neat professional work I loved the stitching, fitting, at so affordable price. I recommend every bride everyone to visit this shop and get best designer blouse from lata akka.", rating: 5 },
+  { name: "Poornima S Sidnal", text: "Excellent in blouse stitching, I got from this shop, it's adjustable as our comfortable, workers are well in cooperating with customers, thank you.", rating: 5 },
+  { name: "Bharati Budihal", text: "Best stitching excellent service and amazing work ❤️ I loved the way they treat customers, very humble and also a reasonable price. I felt worth for their work. Thank you Ma'am and I loved it!", rating: 5 },
+];
+
+const Testimonials = () => (
+  <section className="py-24 bg-maroon-dark">
+    <div className="container mx-auto px-4">
+      <div className="text-center mb-16">
+        <p className="font-accent text-2xl text-secondary mb-2">Testimonials</p>
+        <h2 className="font-heading text-4xl md:text-5xl font-bold text-primary-foreground">
+          What Our Clients Say
+        </h2>
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {testimonials.map((t, i) => (
+          <div
+            key={i}
+            className="rounded-2xl border border-primary-foreground/10 bg-primary-foreground/5 p-6 backdrop-blur-sm"
+          >
+            <div className="flex gap-1 text-secondary mb-4">
+              {Array.from({ length: t.rating }).map((_, j) => (
+                <Star key={j} className="h-4 w-4" fill="currentColor" />
+              ))}
+            </div>
+            <p className="text-primary-foreground/80 text-sm leading-relaxed mb-4">"{t.text}"</p>
+            <p className="font-heading text-lg font-semibold text-primary-foreground">{t.name}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+/* ─── Booking Teaser ─── */
+const BookingTeaser = () => (
+  <section className="py-24 bg-gradient-blush">
+    <div className="container mx-auto px-4 text-center">
+      <p className="font-accent text-2xl text-secondary mb-2">Ready?</p>
+      <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-6">
+        Ready for Your Perfect Fit?
+      </h2>
+      <p className="text-muted-foreground max-w-lg mx-auto mb-10 text-lg">
+        Book your appointment today and experience the art of luxury tailoring.
+        Walk in with a vision, walk out with confidence.
+      </p>
+      <Link
+        to="/booking"
+        className="inline-flex items-center gap-2 btn-shimmer rounded-full px-10 py-4 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105 text-lg"
+      >
+        <Calendar className="h-5 w-5" /> Book Your Appointment
+      </Link>
+    </div>
+  </section>
+);
+
+/* ─── Contact Strip ─── */
+const ContactStrip = () => (
+  <section className="py-24 bg-background">
+    <div className="container mx-auto px-4">
+      <div className="grid lg:grid-cols-2 gap-12">
+        {/* Map */}
+        <div className="rounded-2xl overflow-hidden shadow-elegant h-80 lg:h-auto">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3847.5403887069633!2d75.13766357416446!3d15.347192858364398!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb8d729cbc9de9f%3A0xb53f76d755eeecab!2sL.M.%20Ladies%20Tailor!5e0!3m2!1sen!2sin!4v1771958578695!5m2!1sen!2sin"
+            className="w-full h-full border-0"
+            allowFullScreen
+            loading="lazy"
+            title="L.M. Ladies Tailor Location"
+          />
+        </div>
+        {/* Info */}
+        <div>
+          <p className="font-accent text-2xl text-secondary mb-2">Visit Us</p>
+          <h2 className="font-heading text-4xl font-bold text-foreground mb-8">
+            Find Our Boutique
+          </h2>
+          <div className="space-y-6">
+            <div className="flex items-start gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-maroon">
+                <MapPin className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-semibold text-foreground">Address</p>
+                <p className="text-sm text-muted-foreground">
+                  Near Ganesh Temple, Dajiban Peth, Kamaripeth, New Hubli, Hubballi, Karnataka 580028
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-maroon">
+                <Phone className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-semibold text-foreground">Phone & WhatsApp</p>
+                <a href="tel:+919916562127" className="text-sm text-muted-foreground hover:text-maroon">
+                  +91 99165 62127
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-maroon">
+                <Clock className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-semibold text-foreground">Business Hours</p>
+                <p className="text-sm text-muted-foreground">Mon–Sat: 11:00 AM – 9:00 PM</p>
+                <p className="text-sm text-muted-foreground">Sunday: 11:00 AM – 2:00 PM</p>
+              </div>
+            </div>
+          </div>
+          <Link
+            to="/contact"
+            className="mt-8 inline-flex items-center gap-2 rounded-full border-2 border-maroon px-8 py-3 font-semibold text-maroon transition-all hover:bg-maroon hover:text-primary-foreground"
+          >
+            Get in Touch →
+          </Link>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+/* ─── Import MapPin for ContactStrip ─── */
+import { MapPin } from "lucide-react";
+
+/* ─── Main Page ─── */
+const Index = () => {
+  return (
+    <main>
+      <Hero />
+      <AboutStrip />
+      <ServicesPreview />
+      <BridalSpotlight />
+      <WhyChooseUs />
+      <Testimonials />
+      <BookingTeaser />
+      <ContactStrip />
+    </main>
+  );
+};
+
+export default Index;
