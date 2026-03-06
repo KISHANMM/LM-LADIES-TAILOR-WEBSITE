@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { isLoggedIn } from "@/lib/auth";
 import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
-import { Loader2, CheckCircle, Clock, XCircle, CalendarDays, ChevronDown } from "lucide-react";
+import { Loader2, CheckCircle, Clock, XCircle, CalendarDays, ChevronDown, Package } from "lucide-react";
 
 interface Booking {
     id: number;
@@ -22,11 +22,15 @@ interface Booking {
 
 const statusColors: Record<string, string> = {
     Pending: "bg-amber-100 text-amber-700 border-amber-200",
-    Confirmed: "bg-green-100 text-green-700 border-green-200",
+    Confirmed: "bg-blue-100 text-blue-700 border-blue-200",
+    "In Progress": "bg-purple-100 text-purple-700 border-purple-200",
+    Completed: "bg-green-100 text-green-700 border-green-200",
     Cancelled: "bg-red-100 text-red-700 border-red-200",
 };
 
 const StatusIcon = ({ status }: { status: string }) => {
+    if (status === "Completed") return <CheckCircle className="h-3.5 w-3.5" />;
+    if (status === "In Progress") return <Package className="h-3.5 w-3.5" />;
     if (status === "Confirmed") return <CheckCircle className="h-3.5 w-3.5" />;
     if (status === "Pending") return <Clock className="h-3.5 w-3.5" />;
     return <XCircle className="h-3.5 w-3.5" />;
@@ -107,6 +111,8 @@ const AdminBookings = () => {
                             <option value="">All Statuses</option>
                             <option value="Pending">Pending</option>
                             <option value="Confirmed">Confirmed</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
                             <option value="Cancelled">Cancelled</option>
                         </select>
                         <button
@@ -156,7 +162,7 @@ const AdminBookings = () => {
                                                 <button
                                                     onClick={(e) => { e.stopPropagation(); updateStatus(b.id, "Confirmed"); }}
                                                     disabled={updatingId === b.id}
-                                                    className="rounded-full bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700 transition disabled:opacity-60"
+                                                    className="rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition disabled:opacity-60"
                                                 >
                                                     {updatingId === b.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "Confirm"}
                                                 </button>
@@ -170,13 +176,45 @@ const AdminBookings = () => {
                                             </>
                                         )}
                                         {b.status === "Confirmed" && (
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); updateStatus(b.id, "Pending"); }}
-                                                disabled={updatingId === b.id}
-                                                className="rounded-full border border-amber-300 text-amber-700 px-3 py-1.5 text-xs font-semibold hover:bg-amber-50 transition disabled:opacity-60"
-                                            >
-                                                Reset to Pending
-                                            </button>
+                                            <>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); updateStatus(b.id, "In Progress"); }}
+                                                    disabled={updatingId === b.id}
+                                                    className="rounded-full bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-purple-700 transition disabled:opacity-60"
+                                                >
+                                                    {updatingId === b.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "Start Work"}
+                                                </button>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); updateStatus(b.id, "Cancelled"); }}
+                                                    disabled={updatingId === b.id}
+                                                    className="rounded-full border border-red-300 text-red-600 px-3 py-1.5 text-xs font-semibold hover:bg-red-50 transition disabled:opacity-60"
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </>
+                                        )}
+                                        {b.status === "In Progress" && (
+                                            <>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); updateStatus(b.id, "Completed"); }}
+                                                    disabled={updatingId === b.id}
+                                                    className="rounded-full bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700 transition disabled:opacity-60"
+                                                >
+                                                    {updatingId === b.id ? <Loader2 className="h-3 w-3 animate-spin" /> : "✓ Complete"}
+                                                </button>
+                                                <button
+                                                    onClick={(e) => { e.stopPropagation(); updateStatus(b.id, "Cancelled"); }}
+                                                    disabled={updatingId === b.id}
+                                                    className="rounded-full border border-red-300 text-red-600 px-3 py-1.5 text-xs font-semibold hover:bg-red-50 transition disabled:opacity-60"
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </>
+                                        )}
+                                        {b.status === "Completed" && (
+                                            <span className="text-xs font-semibold text-green-600 flex items-center gap-1">
+                                                <CheckCircle className="h-3.5 w-3.5" /> Done
+                                            </span>
                                         )}
                                         {b.status === "Cancelled" && (
                                             <button

@@ -11,6 +11,7 @@ const serviceOptions = [
   "Alterations",
   "Custom Fittings",
   "Embroidery Work",
+  "Home Appointment (Hubli)",
 ];
 
 const timeSlots = [
@@ -31,6 +32,7 @@ const Booking = () => {
     date: "",
     time: "",
     occasion: "Regular",
+    address: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [bookingRef, setBookingRef] = useState("");
@@ -48,7 +50,10 @@ const Booking = () => {
           phoneNumber: formData.phone,
           email: formData.email || null,
           serviceType: formData.service,
-          specificRequirements: formData.requirements || null,
+          specificRequirements:
+            formData.service === "Home Appointment (Hubli)" && formData.address
+              ? `[Home Address: ${formData.address}] ${formData.requirements}`.trim()
+              : formData.requirements || null,
           occasion: formData.occasion,
           appointmentDate: formData.date,
           appointmentTime: formData.time,
@@ -92,6 +97,12 @@ const Booking = () => {
               className="inline-flex items-center gap-2 rounded-full bg-maroon px-8 py-3 font-semibold text-primary-foreground transition-transform hover:scale-105"
             >
               Back to Home
+            </Link>
+            <Link
+              to={`/track`}
+              className="ml-4 inline-flex items-center gap-2 rounded-full border-2 border-maroon px-8 py-3 font-semibold text-maroon transition-all hover:bg-maroon hover:text-primary-foreground"
+            >
+              Track Your Booking
             </Link>
           </div>
         </section>
@@ -195,6 +206,22 @@ const Booking = () => {
                   ))}
                 </select>
               </div>
+
+              {/* Address field for Home Appointment */}
+              {formData.service === "Home Appointment (Hubli)" && (
+                <div>
+                  <label className="text-sm font-semibold text-foreground">Your Address in Hubli *</label>
+                  <textarea
+                    value={formData.address}
+                    onChange={(e) => updateField("address", e.target.value)}
+                    rows={3}
+                    className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3 text-foreground outline-none focus:border-maroon focus:ring-1 focus:ring-maroon transition-colors resize-none"
+                    placeholder="Enter your full address in Hubli where we can visit..."
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">We provide home appointments within Hubli city limits — we'll come to your place for measurements and deliver at your doorstep!</p>
+                </div>
+              )}
+
               <div>
                 <label className="text-sm font-semibold text-foreground">Specific Requirements</label>
                 <textarea

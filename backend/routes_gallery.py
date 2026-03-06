@@ -199,3 +199,17 @@ def delete_photo(photo_id: int, _user=Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="Photo not found")
 
     photos_col.delete_one({"id": photo_id})
+
+
+class BulkDeleteRequest(BaseModel):
+    photoIds: list[int]
+
+
+@router.post("/api/photos/bulk-delete", status_code=200)
+def bulk_delete_photos(body: BulkDeleteRequest, _user=Depends(get_current_user)):
+    """Delete multiple photos at once."""
+    if not body.photoIds:
+        raise HTTPException(status_code=400, detail="No photo IDs provided")
+    result = photos_col.delete_many({"id": {"$in": body.photoIds}})
+    return {"deleted": result.deleted_count}
+

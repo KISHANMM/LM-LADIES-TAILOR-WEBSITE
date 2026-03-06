@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Phone, MapPin, Clock, Instagram, Facebook, Youtube } from "lucide-react";
+import { Phone, MapPin, Clock, Instagram, Facebook } from "lucide-react";
 
 const Footer = () => {
   return (
@@ -26,6 +26,7 @@ const Footer = () => {
                 { label: "Gallery", path: "/gallery" },
                 { label: "About Us", path: "/about" },
                 { label: "Book Appointment", path: "/booking" },
+                { label: "Track Booking", path: "/track" },
                 { label: "Contact", path: "/contact" },
               ].map((link) => (
                 <li key={link.path}>
@@ -73,7 +74,6 @@ const Footer = () => {
               {[
                 { icon: Instagram, label: "Instagram", href: "https://www.instagram.com/lm.ladies_tailor/?hl=en" },
                 { icon: Facebook, label: "Facebook", href: "https://www.facebook.com/lata.magaji" },
-                { icon: Youtube, label: "YouTube", href: "#" },
               ].map(({ icon: Icon, label, href }) => (
                 <a
                   key={label}
@@ -104,9 +104,6 @@ const Footer = () => {
         <div className="container mx-auto flex flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row">
           <p className="text-xs text-primary-foreground/50">
             © 2025 L.M. Ladies Tailor. All rights reserved.
-          </p>
-          <p className="text-xs text-primary-foreground/50">
-            Made with ❤️ in Hubli, Karnataka
           </p>
         </div>
       </div>

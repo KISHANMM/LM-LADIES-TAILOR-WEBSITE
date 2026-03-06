@@ -2,11 +2,22 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
     Plus, Trash2, Upload, Images, FolderOpen,
-    ArrowLeft, Loader2, X, CheckCircle
+    ArrowLeft, Loader2, X, CheckCircle, CheckSquare, Square
 } from "lucide-react";
 import { isLoggedIn } from "@/lib/auth";
 import { apiFetch, API_BASE } from "@/lib/api";
 import { toast } from "sonner";
+
+// Normalise backend image URLs — coverPhoto may be a full URL or a relative path
+const getImageUrl = (urlOrPath: string): string => {
+    if (!urlOrPath) return "";
+    try {
+        const parsed = new URL(urlOrPath);
+        return `${API_BASE}${parsed.pathname}`;
+    } catch {
+        return `${API_BASE}/${urlOrPath.replace(/^\//, "")}`;
+    }
+};
 
 interface Album {
     id: number;
@@ -50,6 +61,11 @@ const AdminGallery = () => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [uploadingPhotos, setUploadingPhotos] = useState<string[]>([]);
 
+    // Bulk select
+    const [selectMode, setSelectMode] = useState(false);
+    const [selectedPhotos, setSelectedPhotos] = useState<Set<number>>(new Set());
+    const [bulkDeleting, setBulkDeleting] = useState(false);
+
     // ── Fetch albums ─────────────────────────────────────────────
     const fetchAlbums = async () => {
         setLoadingAlbums(true);
@@ -86,6 +102,8 @@ const AdminGallery = () => {
     const backToAlbums = () => {
         setActiveAlbum(null);
         setPhotos([]);
+        setSelectMode(false);
+        setSelectedPhotos(new Set());
     };
 
     // ── Create album ─────────────────────────────────────────────
@@ -155,7 +173,7 @@ const AdminGallery = () => {
         }
     };
 
-    // ── Delete photo ─────────────────────────────────────────────
+    // ── Delete photo (single) ────────────────────────────────────
     const handleDeletePhoto = async (photo: Photo) => {
         if (!confirm("Delete this photo?")) return;
         try {
@@ -166,6 +184,53 @@ const AdminGallery = () => {
         } catch {
             toast.error("Failed to delete photo.");
         }
+    };
+
+    // ── Bulk delete photos ───────────────────────────────────────
+    const togglePhotoSelection = (photoId: number) => {
+        setSelectedPhotos((prev) => {
+            const next = new Set(prev);
+            if (next.has(photoId)) {
+                next.delete(photoId);
+            } else {
+                next.add(photoId);
+            }
+            return next;
+        });
+    };
+
+    const toggleSelectAll = () => {
+        if (selectedPhotos.size === photos.length) {
+            setSelectedPhotos(new Set());
+        } else {
+            setSelectedPhotos(new Set(photos.map((p) => p.id)));
+        }
+    };
+
+    const handleBulkDelete = async () => {
+        if (selectedPhotos.size === 0) return;
+        if (!confirm(`Delete ${selectedPhotos.size} selected photo${selectedPhotos.size > 1 ? "s" : ""}? This cannot be undone.`)) return;
+        setBulkDeleting(true);
+        try {
+            const res = await apiFetch<{ deleted: number }>("/api/photos/bulk-delete", {
+                method: "POST",
+                json: { photoIds: Array.from(selectedPhotos) },
+            });
+            toast.success(`${res.deleted} photo${res.deleted > 1 ? "s" : ""} deleted.`);
+            setPhotos((prev) => prev.filter((p) => !selectedPhotos.has(p.id)));
+            setSelectedPhotos(new Set());
+            setSelectMode(false);
+            fetchAlbums();
+        } catch {
+            toast.error("Failed to delete selected photos.");
+        } finally {
+            setBulkDeleting(false);
+        }
+    };
+
+    const exitSelectMode = () => {
+        setSelectMode(false);
+        setSelectedPhotos(new Set());
     };
 
     // ── Render: Albums List ──────────────────────────────────────
@@ -276,7 +341,7 @@ const AdminGallery = () => {
                                     >
                                         {album.coverPhoto ? (
                                             <img
-                                                src={`${API_BASE}/${album.coverPhoto}`}
+                                                src={getImageUrl(album.coverPhoto)}
                                                 alt={album.name}
                                                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                             />
@@ -337,24 +402,66 @@ const AdminGallery = () => {
                             <p className="text-muted-foreground text-sm">{photos.length} photos</p>
                         </div>
                     </div>
-                    <button
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={uploadingPhotos.length > 0}
-                        className="inline-flex items-center gap-2 rounded-xl bg-maroon px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-70 transition"
-                    >
-                        {uploadingPhotos.length > 0
-                            ? <Loader2 className="h-4 w-4 animate-spin" />
-                            : <Upload className="h-4 w-4" />}
-                        {uploadingPhotos.length > 0 ? `Uploading ${uploadingPhotos.length}...` : "Upload Photos"}
-                    </button>
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        className="hidden"
-                        onChange={handleFileChange}
-                    />
+                    <div className="flex items-center gap-3">
+                        {/* Select mode toggle */}
+                        {photos.length > 0 && (
+                            selectMode ? (
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={toggleSelectAll}
+                                        className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm text-muted-foreground hover:border-maroon hover:text-maroon transition"
+                                    >
+                                        {selectedPhotos.size === photos.length ? (
+                                            <><CheckSquare className="h-4 w-4" /> Deselect All</>
+                                        ) : (
+                                            <><Square className="h-4 w-4" /> Select All</>
+                                        )}
+                                    </button>
+                                    {selectedPhotos.size > 0 && (
+                                        <button
+                                            onClick={handleBulkDelete}
+                                            disabled={bulkDeleting}
+                                            className="inline-flex items-center gap-2 rounded-xl bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-70 transition"
+                                        >
+                                            {bulkDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                                            Delete {selectedPhotos.size}
+                                        </button>
+                                    )}
+                                    <button
+                                        onClick={exitSelectMode}
+                                        className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm text-muted-foreground hover:border-maroon hover:text-maroon transition"
+                                    >
+                                        <X className="h-4 w-4" /> Cancel
+                                    </button>
+                                </div>
+                            ) : (
+                                <button
+                                    onClick={() => setSelectMode(true)}
+                                    className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm text-muted-foreground hover:border-maroon hover:text-maroon transition"
+                                >
+                                    <CheckSquare className="h-4 w-4" /> Select
+                                </button>
+                            )
+                        )}
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={uploadingPhotos.length > 0}
+                            className="inline-flex items-center gap-2 rounded-xl bg-maroon px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-70 transition"
+                        >
+                            {uploadingPhotos.length > 0
+                                ? <Loader2 className="h-4 w-4 animate-spin" />
+                                : <Upload className="h-4 w-4" />}
+                            {uploadingPhotos.length > 0 ? `Uploading ${uploadingPhotos.length}...` : "Upload Photos"}
+                        </button>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            className="hidden"
+                            onChange={handleFileChange}
+                        />
+                    </div>
                 </div>
 
                 {/* Photos Grid */}
@@ -380,30 +487,48 @@ const AdminGallery = () => {
                             </div>
                         ))}
                         {/* Actual photos */}
-                        {photos.map((photo) => (
-                            <div
-                                key={photo.id}
-                                className="group relative aspect-square rounded-xl overflow-hidden bg-muted"
-                            >
-                                <img
-                                    src={photo.url}
-                                    alt={photo.originalName}
-                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                                <div className="absolute inset-0 bg-midnight/0 group-hover:bg-midnight/50 transition-all flex items-center justify-center">
-                                    <button
-                                        onClick={() => handleDeletePhoto(photo)}
-                                        className="opacity-0 group-hover:opacity-100 rounded-full bg-red-500/90 p-2.5 text-white transition hover:bg-red-600"
-                                        title="Delete photo"
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </button>
+                        {photos.map((photo) => {
+                            const isSelected = selectedPhotos.has(photo.id);
+                            return (
+                                <div
+                                    key={photo.id}
+                                    className={`group relative aspect-square rounded-xl overflow-hidden bg-muted ${selectMode ? "cursor-pointer" : ""
+                                        } ${isSelected ? "ring-3 ring-maroon ring-offset-2" : ""}`}
+                                    onClick={selectMode ? () => togglePhotoSelection(photo.id) : undefined}
+                                >
+                                    <img
+                                        src={photo.url}
+                                        alt={photo.originalName}
+                                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                    {selectMode ? (
+                                        /* Selection checkbox overlay */
+                                        <div className="absolute top-2 left-2 z-10">
+                                            <div className={`flex h-7 w-7 items-center justify-center rounded-md border-2 transition-all ${isSelected
+                                                ? "bg-maroon border-maroon text-white"
+                                                : "bg-white/80 border-gray-300 text-transparent backdrop-blur-sm"
+                                                }`}>
+                                                <CheckCircle className="h-4 w-4" />
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        /* Single delete hover overlay */
+                                        <div className="absolute inset-0 bg-midnight/0 group-hover:bg-midnight/50 transition-all flex items-center justify-center">
+                                            <button
+                                                onClick={() => handleDeletePhoto(photo)}
+                                                className="opacity-0 group-hover:opacity-100 rounded-full bg-red-500/90 p-2.5 text-white transition hover:bg-red-600"
+                                                title="Delete photo"
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    )}
+                                    <p className="absolute bottom-0 left-0 right-0 bg-midnight/60 text-white text-xs px-2 py-1 truncate translate-y-full group-hover:translate-y-0 transition-transform">
+                                        {photo.originalName}
+                                    </p>
                                 </div>
-                                <p className="absolute bottom-0 left-0 right-0 bg-midnight/60 text-white text-xs px-2 py-1 truncate translate-y-full group-hover:translate-y-0 transition-transform">
-                                    {photo.originalName}
-                                </p>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>

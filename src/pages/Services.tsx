@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Scissors, Sparkles, Crown, Ruler, Gem, Heart, Phone, Calendar, ArrowRight } from "lucide-react";
+import { Scissors, Sparkles, Crown, Ruler, Gem, Heart, Phone, Calendar, ArrowRight, Home } from "lucide-react";
 
 const allServices = [
   {
@@ -40,9 +40,16 @@ const allServices = [
   {
     icon: Heart,
     title: "Embroidery Work",
-    price: "₹600 onwards",
+    price: "₹1,500 onwards",
     desc: "Transform your garments with exquisite embroidery. Zardozi, Aari, Mirror work, and more — handcrafted by skilled artisans.",
     details: ["Zardozi embroidery", "Aari work", "Mirror work", "5-10 day turnaround"],
+  },
+  {
+    icon: Home,
+    title: "Home Appointment (Hubli)",
+    price: "Visiting Charges Apply",
+    desc: "Can't visit us? We'll come to you! Our team visits your home in Hubli for precise measurements and consultation (visiting charges apply). After stitching, we deliver your garments right to your doorstep — free of cost!",
+    details: ["Home visit in Hubli", "Visiting charges apply", "Free delivery after stitching", "Confirmed via call"],
   },
 ];
 

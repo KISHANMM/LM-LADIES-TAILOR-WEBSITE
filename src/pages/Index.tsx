@@ -13,6 +13,8 @@ import {
   Crown,
   Gem,
   Heart,
+  Home,
+  Truck,
 } from "lucide-react";
 
 /* ─── Hero Section ─── */
@@ -223,7 +225,7 @@ const BridalSpotlight = () => (
         bridal blouses with intricate handwork, premium fabrics, and timeless designs.
       </p>
       <Link
-        to="/services"
+        to="/gallery?album=bridal"
         className="inline-flex items-center gap-2 btn-shimmer rounded-full px-10 py-4 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105 text-lg"
       >
         Explore Bridal Collection →
@@ -266,6 +268,83 @@ const WhyChooseUs = () => {
               <p className="text-sm text-muted-foreground leading-relaxed">{usp.desc}</p>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* ─── Home Appointment Section ─── */
+const HomeAppointment = () => {
+  const { ref, inView } = useInView();
+  return (
+    <section className="py-24 bg-gradient-blush">
+      <div ref={ref} className="container mx-auto px-4">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className={`transition-all duration-700 ${inView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"}`}>
+            <p className="font-accent text-2xl text-secondary mb-2">Doorstep Service</p>
+            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-6">
+              We Come to Your Home
+            </h2>
+            <p className="text-muted-foreground leading-relaxed mb-8">
+              No time to visit our shop? No worries! We offer home appointments within Hubli.
+              Our expert tailors will visit your home, take precise measurements, and once your
+              garments are stitched, we deliver them right to your doorstep — absolutely free!
+            </p>
+            <div className="space-y-4 mb-8">
+              {[
+                { icon: Home, title: "Home Visit", desc: "We come to your place in Hubli for measurements — visiting charges apply" },
+                { icon: Ruler, title: "Confirmed via Call", desc: "Our team will call to confirm your appointment and discuss your requirements" },
+                { icon: Truck, title: "Free Doorstep Delivery", desc: "After stitching, your garments are delivered to your doorstep at no extra cost" },
+              ].map((item) => (
+                <div key={item.title} className="flex items-start gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-maroon">
+                    <item.icon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground">{item.title}</p>
+                    <p className="text-sm text-muted-foreground">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Link
+              to="/booking"
+              className="inline-flex items-center gap-2 btn-shimmer rounded-full px-8 py-3.5 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105"
+            >
+              <Home className="h-4 w-4" /> Book Home Appointment
+            </Link>
+          </div>
+          <div className={`transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}>
+            <div className="rounded-2xl bg-card border border-border p-8 shadow-elegant">
+              <div className="text-center mb-6">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-gold text-primary-foreground shadow-gold">
+                  <Home className="h-7 w-7" />
+                </div>
+                <h3 className="font-heading text-2xl font-bold text-foreground">Available in Hubli</h3>
+                <p className="text-sm text-muted-foreground mt-1">Within city limits</p>
+              </div>
+              <div className="space-y-4 text-sm">
+                <div className="flex items-center justify-between rounded-xl bg-maroon/5 px-4 py-3">
+                  <span className="text-muted-foreground">Service Area</span>
+                  <span className="font-semibold text-foreground">All of Hubli City</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl bg-maroon/5 px-4 py-3">
+                  <span className="text-muted-foreground">Home Visit Fee</span>
+                  <span className="font-semibold text-foreground">Visiting Charges Apply</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl bg-maroon/5 px-4 py-3">
+                  <span className="text-muted-foreground">Delivery After Stitching</span>
+                  <span className="font-semibold text-green-600">Free ✓</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl bg-maroon/5 px-4 py-3">
+                  <span className="text-muted-foreground">Confirmation</span>
+                  <span className="font-semibold text-foreground">Via Phone Call</span>
+                </div>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground text-center">Visit charges confirmed during booking call</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -410,6 +489,7 @@ const Index = () => {
       <ServicesPreview />
       <BridalSpotlight />
       <WhyChooseUs />
+      <HomeAppointment />
       <Testimonials />
       <BookingTeaser />
       <ContactStrip />

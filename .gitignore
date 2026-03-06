@@ -36,3 +36,6 @@ Thumbs.db
 backend/node_modules
 backend/uploads/*
 !backend/uploads/.gitkeep
+backend/.env
+__pycache__/
+backend/__pycache__/

@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from database import contacts_col, get_next_id
 from auth_utils import get_current_user
+from email_utils import notify_new_contact
 
 router = APIRouter(tags=["Contact"])
 
@@ -83,6 +84,7 @@ def create_contact(body: ContactCreate):
         "createdAt": now,
     }
     contacts_col.insert_one(doc)
+    notify_new_contact(doc)
     return ContactCreatedResponse(referenceId=ref, message="Inquiry submitted successfully!")
 
 

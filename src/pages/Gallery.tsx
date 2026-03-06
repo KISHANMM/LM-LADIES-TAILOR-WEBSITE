@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { apiFetch, API_BASE } from "@/lib/api";
 
@@ -47,6 +48,7 @@ const getImageUrl = (urlOrPath: string): string => {
 };
 
 const Gallery = () => {
+  const [searchParams] = useSearchParams();
   const [albums, setAlbums] = useState<AlbumSummary[]>([]);
   const [activeAlbum, setActiveAlbum] = useState<number | null>(null);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
@@ -57,9 +59,20 @@ const Gallery = () => {
   // Fetch all albums on mount
   useEffect(() => {
     apiFetch<AlbumSummary[]>("/api/albums")
-      .then((data) => setAlbums(data))
+      .then((data) => {
+        setAlbums(data);
+        // Auto-select album from ?album= query param (e.g. ?album=bridal)
+        const albumParam = searchParams.get("album");
+        if (albumParam) {
+          const match = data.find((a) =>
+            a.name.toLowerCase().includes(albumParam.toLowerCase())
+          );
+          if (match) setActiveAlbum(match.id);
+        }
+      })
       .catch(console.error)
       .finally(() => setLoadingAlbums(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Fetch photos when an album is selected
@@ -213,33 +226,91 @@ const Gallery = () => {
         </div>
       </section>
 
-      {/* Lightbox */}
+      {/* Lightbox with navigation */}
       <AnimatePresence>
-        {selectedPhoto && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-midnight/90 p-4"
-            onClick={() => setSelectedPhoto(null)}
-          >
-            <motion.img
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
-              src={getImageUrl(selectedPhoto.url)}
-              alt={selectedPhoto.originalName}
-              className="max-h-[90vh] max-w-full rounded-2xl object-contain shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            />
-            <button
-              className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"
+        {selectedPhoto && (() => {
+          const currentIndex = photos.findIndex((p) => p.id === selectedPhoto.id);
+          const hasPrev = currentIndex > 0;
+          const hasNext = currentIndex < photos.length - 1;
+
+          const goPrev = (e?: React.MouseEvent) => {
+            e?.stopPropagation();
+            if (hasPrev) setSelectedPhoto(photos[currentIndex - 1]);
+          };
+          const goNext = (e?: React.MouseEvent) => {
+            e?.stopPropagation();
+            if (hasNext) setSelectedPhoto(photos[currentIndex + 1]);
+          };
+
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-midnight/90 p-4"
               onClick={() => setSelectedPhoto(null)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft") goPrev();
+                else if (e.key === "ArrowRight") goNext();
+                else if (e.key === "Escape") setSelectedPhoto(null);
+              }}
+              tabIndex={0}
+              ref={(el) => el?.focus()}
             >
-              ✕
-            </button>
-          </motion.div>
-        )}
+              {/* Previous arrow */}
+              {hasPrev && (
+                <button
+                  onClick={goPrev}
+                  className="absolute left-4 md:left-8 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/25 transition-all"
+                  aria-label="Previous photo"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+              )}
+
+              {/* Photo */}
+              <motion.img
+                key={selectedPhoto.id}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                src={getImageUrl(selectedPhoto.url)}
+                alt={selectedPhoto.originalName}
+                className="max-h-[90vh] max-w-[85vw] rounded-2xl object-contain shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              />
+
+              {/* Next arrow */}
+              {hasNext && (
+                <button
+                  onClick={goNext}
+                  className="absolute right-4 md:right-8 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/25 transition-all"
+                  aria-label="Next photo"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              )}
+
+              {/* Close button */}
+              <button
+                className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"
+                onClick={() => setSelectedPhoto(null)}
+              >
+                ✕
+              </button>
+
+              {/* Photo counter */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1.5 text-sm text-white backdrop-blur-sm">
+                {currentIndex + 1} / {photos.length}
+              </div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
     </main>
   );

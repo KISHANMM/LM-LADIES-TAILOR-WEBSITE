@@ -16,6 +16,7 @@ import Admin from "./pages/Admin";
 import AdminGallery from "./pages/AdminGallery";
 import AdminBookings from "./pages/AdminBookings";
 import AdminContacts from "./pages/AdminContacts";
+import TrackBooking from "./pages/TrackBooking";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,6 +34,7 @@ const App = () => (
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/about" element={<About />} />
           <Route path="/booking" element={<Booking />} />
+          <Route path="/track" element={<TrackBooking />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/gallery" element={<AdminGallery />} />

@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from database import appointments_col, get_next_id
 from auth_utils import get_current_user
+from email_utils import notify_new_booking
 
 router = APIRouter(tags=["Appointments"])
 
@@ -44,6 +45,15 @@ class AppointmentOut(BaseModel):
 
 class BookingCreatedResponse(BaseModel):
     bookingReference: str
+
+
+class BookingTrackResponse(BaseModel):
+    bookingReference: str
+    serviceType: str
+    occasion: str
+    appointmentDate: str
+    appointmentTime: str
+    status: str
 
 
 class StatusUpdate(BaseModel):
@@ -94,7 +104,24 @@ def create_appointment(body: AppointmentCreate):
         "createdAt": now,
     }
     appointments_col.insert_one(doc)
+    notify_new_booking(doc)
     return BookingCreatedResponse(bookingReference=ref)
+
+
+@router.get("/api/appointments/track/{ref}", response_model=BookingTrackResponse)
+def track_appointment(ref: str):
+    """Public endpoint — look up booking by reference. No personal data exposed."""
+    doc = appointments_col.find_one({"bookingReference": ref})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Booking not found. Please check your reference.")
+    return BookingTrackResponse(
+        bookingReference=doc["bookingReference"],
+        serviceType=doc["serviceType"],
+        occasion=doc.get("occasion", "Regular"),
+        appointmentDate=doc["appointmentDate"],
+        appointmentTime=doc["appointmentTime"],
+        status=doc["status"],
+    )
 
 
 @router.get("/api/appointments", response_model=list[AppointmentOut])
