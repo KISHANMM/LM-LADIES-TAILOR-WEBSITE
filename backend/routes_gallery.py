@@ -75,9 +75,9 @@ def _imagekit_client():
     return ImageKit(private_key=IMAGEKIT_PRIVATE_KEY)
 
 
-def _imagekit_variant(url: str, width: int) -> str:
+def _imagekit_variant(url: str, width: int, quality: int = 85) -> str:
     path = url.removeprefix(IMAGEKIT_URL_ENDPOINT).lstrip("/")
-    return f"{IMAGEKIT_URL_ENDPOINT}/tr:w-{width},q-75,f-auto/{path}"
+    return f"{IMAGEKIT_URL_ENDPOINT}/tr:w-{width},q-{quality},f-auto/{path}"
 
 
 def _upload_to_imagekit(image_bytes: bytes, file_name: str, album_id: int) -> tuple[str, str, str]:
@@ -112,8 +112,8 @@ def _photo_to_out(doc: dict, request: Request) -> PhotoOut:
         fileName=doc["fileName"],
         originalName=doc["originalName"],
         url=image_url,
-        thumbnailUrl=doc.get("thumbnailUrl") or (
-            _imagekit_variant(image_url, 400) if doc.get("imageUrl") else _build_thumb_url(request, doc["id"])
+        thumbnailUrl=(
+            _imagekit_variant(image_url, 900) if doc.get("imageUrl") else _build_thumb_url(request, doc["id"])
         ),
         createdAt=doc["createdAt"],
     )
@@ -132,7 +132,7 @@ def serve_image(photo_id: int, thumb: int = Query(0)):
     photo = photos_col.find_one({"id": photo_id}, projection)
 
     if photo and photo.get("imageUrl"):
-        return RedirectResponse(_imagekit_variant(photo["imageUrl"], 400 if thumb else 1600), status_code=302)
+        return RedirectResponse(_imagekit_variant(photo["imageUrl"], 900 if thumb else 1600), status_code=302)
 
     if not photo:
         raise HTTPException(status_code=404, detail="Image not found")
@@ -171,7 +171,7 @@ def list_albums(request: Request):
             {"albumId": a["id"]}, {"id": 1, "imageUrl": 1, "thumbnailUrl": 1}, sort=[("createdAt", 1)]
         )
         cover = (
-            first.get("thumbnailUrl") or _imagekit_variant(first["imageUrl"], 400)
+            _imagekit_variant(first["imageUrl"], 900)
             if first and first.get("imageUrl") else (_build_thumb_url(request, first["id"]) if first else None)
         )
         result.append(AlbumOut(
