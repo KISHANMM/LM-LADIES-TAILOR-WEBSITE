@@ -7,15 +7,17 @@ or:
     uvicorn server:app --reload --port 3000
 """
 import os
+import threading
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from config import HOST, PORT
+from config import HOST, PORT, IMAGE_STORAGE_PROVIDER, IMAGEKIT_PRIVATE_KEY, IMAGEKIT_URL_ENDPOINT
 from database import seed_admin
 from routes_auth import router as auth_router
-from routes_gallery import router as gallery_router
+from routes_gallery import router as gallery_router, migrate_mongodb_photos_to_imagekit
 from routes_appointments import router as appointments_router
 from routes_contact import router as contact_router
+from email_utils import email_status
 
 # ── Create app ───────────────────────────────────────────────────────
 app = FastAPI(
@@ -57,7 +59,15 @@ app.include_router(contact_router)
 # ── Health check ────────────────────────────────────────────────────
 @app.get("/", tags=["Health"])
 def health_check():
-    return {"status": "ok", "service": "LM Ladies Tailor API"}
+    return {
+        "status": "ok",
+        "service": "LM Ladies Tailor API",
+        "email": email_status(),
+        "imageStorage": {
+            "provider": IMAGE_STORAGE_PROVIDER,
+            "configured": IMAGE_STORAGE_PROVIDER != "imagekit" or bool(IMAGEKIT_PRIVATE_KEY and IMAGEKIT_URL_ENDPOINT),
+        },
+    }
 
 
 # ── Seed admin & run ────────────────────────────────────────────────
@@ -65,7 +75,13 @@ def health_check():
 def on_startup():
     seed_admin()
     print(f"✅ Server running at http://{HOST}:{PORT}")
-    print("📦 Images stored in MongoDB")
+    provider = "ImageKit" if IMAGE_STORAGE_PROVIDER == "imagekit" else "MongoDB"
+    print(f"📦 Images stored in {provider}")
+    if IMAGE_STORAGE_PROVIDER == "imagekit" and IMAGEKIT_PRIVATE_KEY and IMAGEKIT_URL_ENDPOINT:
+        threading.Thread(
+            target=migrate_mongodb_photos_to_imagekit,
+            daemon=True,
+        ).start()
 
 
 if __name__ == "__main__":

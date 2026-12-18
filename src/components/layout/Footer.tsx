@@ -61,7 +61,7 @@ const Footer = () => {
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
                 <div className="text-sm text-primary-foreground/70">
                   <p>Mon–Sat: 11:00 AM – 9:00 PM</p>
-                  <p>Sun: 11:00 AM – 2:00 PM</p>
+                  <p>Sun: 11:00 AM – 9:00 PM</p>
                 </div>
               </div>
             </div>
@@ -93,7 +93,7 @@ const Footer = () => {
                   <span key={i} className="text-lg">{s}</span>
                 ))}
               </div>
-              <p className="text-sm text-primary-foreground/70 mt-1">5.0 Rating · 110+ Google Reviews</p>
+              <p className="text-sm text-primary-foreground/70 mt-1">4.9 Rating · 160+ Google Reviews</p>
             </div>
           </div>
         </div>

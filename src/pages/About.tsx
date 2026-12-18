@@ -5,7 +5,7 @@ import { useInView, useCountUp } from "@/hooks/useAnimations";
 const values = [
   { icon: Target, title: "Precision", desc: "Every measurement, every stitch, calculated to perfection" },
   { icon: Sparkles, title: "Elegance", desc: "Designs that make you stand out and feel extraordinary" },
-  { icon: Heart, title: "Trust", desc: "110+ five-star reviews from our loyal clientele" },
+  { icon: Heart, title: "Trust", desc: "160+ Google reviews from our loyal clientele" },
   { icon: Crown, title: "Creativity", desc: "Unique designs that bring your vision to life" },
 ];
 
@@ -13,7 +13,7 @@ const timeline = [
   { year: "2012", title: "The Beginning", desc: "L.M. Ladies Tailor was founded with a passion for perfect stitching" },
   { year: "2018", title: "Growing Trust", desc: "Reached 50+ loyal customers and expanded bridal services" },
   { year: "2020", title: "Mastering Craft", desc: "Introduced premium embroidery and designer blouse collections" },
-  { year: "2023", title: "100+ Reviews", desc: "Achieved 5.0 rating with 100+ Google reviews" },
+  { year: "2023", title: "160+ Reviews", desc: "Achieved 4.9 rating with 160+ Google reviews" },
   { year: "2025", title: "Digital Presence", desc: "Launched online booking and expanded our reach across Karnataka" },
 ];
 
@@ -66,8 +66,8 @@ const About = () => {
                   Ganesh Temple in Hubli has grown into one of the city's most trusted boutiques.
                 </p>
                 <p>
-                  With over 12 years of dedicated craftsmanship, we've crafted 4000+ outfits, earning a
-                  perfect 5.0 Google rating with 110+ reviews. Our commitment to quality, precision,
+                  With over 14 years of dedicated craftsmanship, we've crafted 4000+ outfits, earning a
+                  4.9 Google rating with 160+ reviews. Our commitment to quality, precision,
                   and timely delivery has made us the go-to choice for bridal blouses, designer
                   wear, and custom fittings.
                 </p>
@@ -77,8 +77,8 @@ const About = () => {
               </div>
               <div className="grid grid-cols-3 gap-8 mt-8">
                 <StatItem end={4000} suffix="+" label="Outfits Crafted" />
-                <StatItem end={110} suffix="+" label="5-Star Reviews" />
-                <StatItem end={12} suffix="+" label="Years" />
+                <StatItem end={160} suffix="+" label="Google Reviews" />
+                <StatItem end={14} suffix="+" label="Years" />
               </div>
             </div>
           </div>

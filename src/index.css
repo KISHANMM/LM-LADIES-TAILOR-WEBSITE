@@ -158,6 +158,24 @@
     background: hsl(347 56% 27% / 0.85);
   }
 
+  /* Right-to-left continuous marquee for testimonials */
+  @keyframes marquee-rtl {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-marquee-rtl {
+    animation: marquee-rtl 55s linear infinite;
+  }
+
+  .animate-marquee-rtl:hover {
+    animation-play-state: paused;
+  }
+
   .glass-light {
     backdrop-filter: blur(12px) saturate(150%);
     background: hsl(20 33% 97% / 0.8);

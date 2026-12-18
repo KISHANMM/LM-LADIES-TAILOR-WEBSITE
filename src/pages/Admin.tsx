@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Lock, User, Eye, EyeOff, LogOut, Key, Loader2, ShieldCheck } from "lucide-react";
 import { login, logout, isLoggedIn, getProfile, changePassword, AuthProfile } from "@/lib/auth";
+import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 
 const Admin = () => {
@@ -10,6 +11,8 @@ const Admin = () => {
     // Auth state
     const [loggedIn, setLoggedIn] = useState(isLoggedIn());
     const [profile, setProfile] = useState<AuthProfile | null>(null);
+    const [pendingBookings, setPendingBookings] = useState(0);
+    const [pendingContacts, setPendingContacts] = useState(0);
 
     // Login form
     const [username, setUsername] = useState("");
@@ -24,14 +27,35 @@ const Admin = () => {
     const [pwLoading, setPwLoading] = useState(false);
 
     useEffect(() => {
-        if (loggedIn) {
-            getProfile()
-                .then(setProfile)
-                .catch(() => {
-                    logout();
-                    setLoggedIn(false);
-                });
-        }
+        if (!loggedIn) return;
+
+        getProfile()
+            .then(setProfile)
+            .catch(() => {
+                logout();
+                setLoggedIn(false);
+            });
+
+        const fetchPendingCounts = async () => {
+            const [bookingsRes, contactsRes] = await Promise.allSettled([
+                apiFetch<unknown[]>("/api/appointments?status=Pending"),
+                apiFetch<unknown[]>("/api/contact?status=Pending"),
+            ]);
+            if (bookingsRes.status === "fulfilled") {
+                setPendingBookings(bookingsRes.value.length);
+            }
+            if (contactsRes.status === "fulfilled") {
+                setPendingContacts(contactsRes.value.length);
+            }
+        };
+
+        fetchPendingCounts();
+        const interval = window.setInterval(fetchPendingCounts, 30000);
+        window.addEventListener("focus", fetchPendingCounts);
+        return () => {
+            window.clearInterval(interval);
+            window.removeEventListener("focus", fetchPendingCounts);
+        };
     }, [loggedIn]);
 
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -169,12 +193,22 @@ const Admin = () => {
                             className="inline-flex items-center gap-2 rounded-xl border border-maroon/30 bg-maroon/5 px-4 py-2 text-sm font-medium text-maroon hover:bg-maroon/10 transition"
                         >
                             📅 Bookings
+                            {pendingBookings > 0 && (
+                                <span className="inline-flex min-w-[1.25rem] h-5 items-center justify-center rounded-full bg-maroon px-1.5 text-xs font-bold text-primary-foreground">
+                                    {pendingBookings}
+                                </span>
+                            )}
                         </Link>
                         <Link
                             to="/admin/contacts"
                             className="inline-flex items-center gap-2 rounded-xl border border-maroon/30 bg-maroon/5 px-4 py-2 text-sm font-medium text-maroon hover:bg-maroon/10 transition"
                         >
                             💬 Contact Inquiries
+                            {pendingContacts > 0 && (
+                                <span className="inline-flex min-w-[1.25rem] h-5 items-center justify-center rounded-full bg-maroon px-1.5 text-xs font-bold text-primary-foreground">
+                                    {pendingContacts}
+                                </span>
+                            )}
                         </Link>
                         <button
                             onClick={handleLogout}

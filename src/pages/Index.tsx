@@ -48,7 +48,7 @@ const Hero = () => (
         transition={{ delay: 0.6 }}
         className="text-primary-foreground/80 max-w-2xl mx-auto mb-10 text-lg"
       >
-        5.0 Rated Ladies Tailoring Boutique in Hubli — Where Every Thread Tells a Story
+        4.9 Rated Ladies Tailoring Boutique in Hubli — Where Every Thread Tells a Story
       </motion.p>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -82,12 +82,12 @@ const Hero = () => (
         className="mt-12 flex items-center justify-center gap-6 text-sm text-primary-foreground/60"
       >
         <span className="flex items-center gap-1">
-          <Star className="h-4 w-4 text-secondary" fill="currentColor" /> 5.0 Google Rating
+          <Star className="h-4 w-4 text-secondary" fill="currentColor" /> 4.9 Google Rating
         </span>
         <span className="hidden sm:inline">•</span>
-        <span className="hidden sm:inline">110+ Happy Customers</span>
+        <span className="hidden sm:inline">160+ Happy Customers</span>
         <span className="hidden sm:inline">•</span>
-        <span className="hidden sm:inline">12+ Years Experience</span>
+        <span className="hidden sm:inline">14+ Years Experience</span>
       </motion.div>
     </div>
     <motion.div
@@ -137,13 +137,13 @@ const AboutStrip = () => {
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-8">
               At L.M. Ladies Tailor, we believe every woman deserves garments that fit perfectly
-              and make her feel extraordinary. With over 12 years of dedication to the art of
+              and make her feel extraordinary. With over 14 years of dedication to the art of
               tailoring, we've become Hubli's most trusted name in luxury ladies' fashion.
             </p>
             <div className="grid grid-cols-3 gap-8 mb-8">
               <StatItem end={4000} suffix="+" label="Outfits Crafted" />
-              <StatItem end={110} suffix="+" label="5-Star Reviews" />
-              <StatItem end={12} suffix="+" label="Years Excellence" />
+              <StatItem end={160} suffix="+" label="Google Reviews" />
+              <StatItem end={14} suffix="+" label="Years Excellence" />
             </div>
             <Link
               to="/about"
@@ -236,7 +236,7 @@ const BridalSpotlight = () => (
 
 /* ─── Why Choose Us ─── */
 const usps = [
-  { icon: Crown, title: "Master Craftsmanship", desc: "12+ years of perfecting the art of tailoring with meticulous attention to detail." },
+  { icon: Crown, title: "Master Craftsmanship", desc: "14+ years of perfecting the art of tailoring with meticulous attention to detail." },
   { icon: Ruler, title: "Perfect Fit Guarantee", desc: "Every garment is measured, fitted, and adjusted until it's absolutely perfect." },
   { icon: Gem, title: "Premium Fabrics Only", desc: "We work with only the finest fabrics sourced from trusted textile houses." },
   { icon: Clock, title: "On-Time Delivery", desc: "We respect your time. Your garments are ready when promised, every time." },
@@ -357,10 +357,17 @@ const testimonials = [
   { name: "Suhas Savant", text: "Very neat professional work I loved the stitching, fitting, at so affordable price. I recommend every bride everyone to visit this shop and get best designer blouse from lata akka.", rating: 5 },
   { name: "Poornima S Sidnal", text: "Excellent in blouse stitching, I got from this shop, it's adjustable as our comfortable, workers are well in cooperating with customers, thank you.", rating: 5 },
   { name: "Bharati Budihal", text: "Best stitching excellent service and amazing work ❤️ I loved the way they treat customers, very humble and also a reasonable price. I felt worth for their work. Thank you Ma'am and I loved it!", rating: 5 },
+  { name: "Miran", text: "Excellent stitching quality and prompt, on-time delivery! Very happy with the perfect fitting and neat finishing from LM Ladies Tailor. Highly recommended.", rating: 5 },
+  { name: "Yashika Suresh", text: "Had a wonderful experience with her! ❤️ The tailor aunty is such a sweet, kind, and humble person. She understands exactly what we want and puts so much care and effort into her work. Her stitching skills are truly amazing, with perfect fitting, neat finishing, and beautiful attention to every little detail. She is very patient, friendly, and makes sure everything turns out just the way we imagined. Her dedication and passion towards her work are clearly visible. I’m extremely happy with my blouse and the overall experience. Thank you, aunty, for your beautiful work and kindness! Highly recommended! ❤️✨ The blouse what she has stitched is so beautiful, very well fitting, beautiful design — the tailor aunty designs all types of Lehenga and blouse designs.", rating: 5 },
+  { name: "Anagharani Mamledesai", text: "The work of her is very fantabulous and very friendly with customers ..thank you so much 😊 It's a go to tailor for sure 👍🏻😍.", rating: 5 },
+  { name: "Divya Maladkar", text: "Had a wonderful experience at LM Ladies Tailor! Lata Aunty was extremely friendly, patient, and knowledgeable. She took the time to explain different designs, suggest the best options, and understand exactly what I wanted. The final stitching and finishing were excellent, and the outcome was exactly as desired. Truly appreciate her dedication, creativity, and attention to detail. Highly recommended for anyone looking for quality tailoring and beautiful designs. Will definitely visit again! ❤️", rating: 5 },
+  { name: "Tejaswini Barker", text: "Very good stitching and designs.", rating: 5 },
+  { name: "Pinky Pawar", text: "Very good stitching with reasonable pricing.", rating: 5 },
+  { name: "Amrutha M Vernekar", text: "Good design perfect stitching.", rating: 5 },
 ];
 
 const Testimonials = () => (
-  <section className="py-24 bg-maroon-dark">
+  <section className="py-24 bg-maroon-dark overflow-hidden">
     <div className="container mx-auto px-4">
       <div className="text-center mb-16">
         <p className="font-accent text-2xl text-secondary mb-2">Testimonials</p>
@@ -368,19 +375,27 @@ const Testimonials = () => (
           What Our Clients Say
         </h2>
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {testimonials.map((t, i) => (
+    </div>
+    <div className="relative w-full overflow-hidden">
+      <div className="flex w-max gap-6 px-4 animate-marquee-rtl">
+        {[...testimonials, ...testimonials].map((t, i) => (
           <div
-            key={i}
-            className="rounded-2xl border border-primary-foreground/10 bg-primary-foreground/5 p-6 backdrop-blur-sm"
+            key={`${t.name}-${i}`}
+            className="w-[320px] sm:w-[350px] h-[270px] shrink-0 flex flex-col justify-between rounded-2xl border border-primary-foreground/10 bg-primary-foreground/5 p-6 backdrop-blur-sm"
           >
-            <div className="flex gap-1 text-secondary mb-4">
-              {Array.from({ length: t.rating }).map((_, j) => (
-                <Star key={j} className="h-4 w-4" fill="currentColor" />
-              ))}
+            <div className="flex flex-col min-h-0 flex-1">
+              <div className="flex gap-1 text-secondary mb-3 shrink-0">
+                {Array.from({ length: t.rating }).map((_, j) => (
+                  <Star key={j} className="h-4 w-4" fill="currentColor" />
+                ))}
+              </div>
+              <p className="text-primary-foreground/80 text-sm leading-relaxed overflow-y-auto pr-1">
+                "{t.text}"
+              </p>
             </div>
-            <p className="text-primary-foreground/80 text-sm leading-relaxed mb-4">"{t.text}"</p>
-            <p className="font-heading text-lg font-semibold text-primary-foreground">{t.name}</p>
+            <p className="font-heading text-lg font-semibold text-primary-foreground pt-4 shrink-0">
+              {t.name}
+            </p>
           </div>
         ))}
       </div>
@@ -461,7 +476,7 @@ const ContactStrip = () => (
               <div>
                 <p className="font-semibold text-foreground">Business Hours</p>
                 <p className="text-sm text-muted-foreground">Mon–Sat: 11:00 AM – 9:00 PM</p>
-                <p className="text-sm text-muted-foreground">Sunday: 11:00 AM – 2:00 PM</p>
+                <p className="text-sm text-muted-foreground">Sunday: 11:00 AM – 9:00 PM</p>
               </div>
             </div>
           </div>

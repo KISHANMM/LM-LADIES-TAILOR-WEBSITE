@@ -40,6 +40,7 @@ class ContactOut(BaseModel):
 class ContactCreatedResponse(BaseModel):
     referenceId: str
     message: str
+    notificationSent: bool = True
 
 
 class StatusUpdate(BaseModel):
@@ -84,8 +85,17 @@ def create_contact(body: ContactCreate):
         "createdAt": now,
     }
     contacts_col.insert_one(doc)
-    notify_new_contact(doc)
-    return ContactCreatedResponse(referenceId=ref, message="Inquiry submitted successfully!")
+    notification_sent = True
+    try:
+        notify_new_contact(doc)
+    except Exception as exc:
+        print(f"[email] Inquiry {ref} saved but notification failed: {exc}")
+        notification_sent = False
+    return ContactCreatedResponse(
+        referenceId=ref,
+        message="Inquiry submitted successfully!",
+        notificationSent=notification_sent,
+    )
 
 
 @router.get("/api/contact", response_model=list[ContactOut])

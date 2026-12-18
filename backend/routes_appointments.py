@@ -45,6 +45,7 @@ class AppointmentOut(BaseModel):
 
 class BookingCreatedResponse(BaseModel):
     bookingReference: str
+    notificationSent: bool = True
 
 
 class BookingTrackResponse(BaseModel):
@@ -104,8 +105,13 @@ def create_appointment(body: AppointmentCreate):
         "createdAt": now,
     }
     appointments_col.insert_one(doc)
-    notify_new_booking(doc)
-    return BookingCreatedResponse(bookingReference=ref)
+    notification_sent = True
+    try:
+        notify_new_booking(doc)
+    except Exception as exc:
+        print(f"[email] Booking {ref} saved but notification failed: {exc}")
+        notification_sent = False
+    return BookingCreatedResponse(bookingReference=ref, notificationSent=notification_sent)
 
 
 @router.get("/api/appointments/track/{ref}", response_model=BookingTrackResponse)
