@@ -18,6 +18,11 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request
 from fastapi.responses import RedirectResponse, Response
 from pydantic import BaseModel
 from PIL import Image, ImageOps
+try:
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
 from database import albums_col, photos_col, get_next_id
 from auth_utils import get_current_user
 from config import IMAGE_STORAGE_PROVIDER, IMAGEKIT_PRIVATE_KEY, IMAGEKIT_URL_ENDPOINT
@@ -238,7 +243,8 @@ def _process_image(raw: bytes) -> tuple[bytes, bytes]:
     """Resize, fix EXIF orientation, and encode WebP main + thumbnail bytes."""
     img = Image.open(io.BytesIO(raw))
     img = ImageOps.exif_transpose(img)
-    img = img.convert("RGB")
+    has_alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
+    img = img.convert("RGBA" if has_alpha else "RGB")
 
     w, h = img.size
     if max(w, h) > MAX_PIXELS:

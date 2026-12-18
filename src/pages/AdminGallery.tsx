@@ -5,7 +5,7 @@ import {
     ArrowLeft, Loader2, X, CheckCircle, CheckSquare, Square
 } from "lucide-react";
 import { isLoggedIn } from "@/lib/auth";
-import { apiFetch, getImageUrl } from "@/lib/api";
+import { API_BASE, apiFetch, getImageUrl } from "@/lib/api";
 import { toast } from "sonner";
 
 interface Album {
@@ -149,7 +149,7 @@ const AdminGallery = () => {
                 });
                 if (!res.ok) {
                     const err = await res.json().catch(() => ({ message: res.statusText }));
-                    throw new Error(err?.message);
+                    throw new Error(err?.detail || err?.message || res.statusText);
                 }
                 toast.success(`"${file.name}" uploaded!`);
                 fetchPhotos(activeAlbum.id);
@@ -445,7 +445,7 @@ const AdminGallery = () => {
                         <input
                             ref={fileInputRef}
                             type="file"
-                            accept="image/*"
+                            accept="image/*,.heic,.heif,.avif,.webp,.jfif,.bmp,.tiff,.tif,.svg"
                             multiple
                             className="hidden"
                             onChange={handleFileChange}
