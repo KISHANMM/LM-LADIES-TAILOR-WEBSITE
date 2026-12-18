@@ -73,4 +73,22 @@ export async function apiFetch<T = unknown>(
   return response.json() as Promise<T>;
 }
 
+/**
+ * Resolve an image URL from the backend:
+ * - External CDN URLs (e.g. ImageKit) are returned as-is.
+ * - Localhost URLs or relative paths are rewritten onto API_BASE.
+ */
+export function getImageUrl(urlOrPath: string): string {
+  if (!urlOrPath) return '';
+  try {
+    const parsed = new URL(urlOrPath);
+    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+      return `${API_BASE}${parsed.pathname}${parsed.search}`;
+    }
+    return urlOrPath;
+  } catch {
+    return `${API_BASE}/${urlOrPath.replace(/^\//, '')}`;
+  }
+}
+
 export { API_BASE };

@@ -5,19 +5,8 @@ import {
     ArrowLeft, Loader2, X, CheckCircle, CheckSquare, Square
 } from "lucide-react";
 import { isLoggedIn } from "@/lib/auth";
-import { apiFetch, API_BASE } from "@/lib/api";
+import { apiFetch, getImageUrl } from "@/lib/api";
 import { toast } from "sonner";
-
-// Normalise backend image URLs — coverPhoto may be a full URL or a relative path
-const getImageUrl = (urlOrPath: string): string => {
-    if (!urlOrPath) return "";
-    try {
-        const parsed = new URL(urlOrPath);
-        return `${API_BASE}${parsed.pathname}`;
-    } catch {
-        return `${API_BASE}/${urlOrPath.replace(/^\//, "")}`;
-    }
-};
 
 interface Album {
     id: number;

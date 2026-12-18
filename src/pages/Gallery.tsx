@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { apiFetch, API_BASE } from "@/lib/api";
+import { apiFetch, getImageUrl } from "@/lib/api";
 
 interface AlbumSummary {
   id: number;
@@ -17,6 +17,7 @@ interface PhotoItem {
   fileName: string;
   originalName: string;
   url: string;
+  thumbnailUrl?: string;
   createdAt: string;
 }
 
@@ -30,21 +31,6 @@ const getPlaceholderColor = (id: number) => {
     "from-midnight to-maroon-dark",
   ];
   return colors[id % colors.length];
-};
-
-// Rewrite backend-absolute URLs to use the configured API_BASE.
-// Handles both relative paths (e.g. "uploads/1/foo.webp") and full URLs
-// (e.g. "https://localhost:7298/uploads/1/foo.webp") from the backend.
-const getImageUrl = (urlOrPath: string): string => {
-  if (!urlOrPath) return "";
-  try {
-    // If it's a full URL, extract just the pathname
-    const parsed = new URL(urlOrPath);
-    return `${API_BASE}${parsed.pathname}`;
-  } catch {
-    // It's already a relative path
-    return `${API_BASE}/${urlOrPath.replace(/^\//, "")}`;
-  }
 };
 
 const Gallery = () => {
@@ -209,7 +195,7 @@ const Gallery = () => {
                             className="group relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer"
                           >
                             <img
-                              src={getImageUrl(photo.url)}
+                              src={getImageUrl(photo.thumbnailUrl || photo.url)}
                               alt={photo.originalName}
                               className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
