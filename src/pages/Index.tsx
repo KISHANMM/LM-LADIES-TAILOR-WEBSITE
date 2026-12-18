@@ -19,7 +19,7 @@ import {
 
 /* ─── Hero Section ─── */
 const Hero = () => (
-  <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+  <section className="relative min-h-[100svh] flex items-center justify-center overflow-hidden pt-24 pb-20 sm:pt-28 sm:pb-24">
     <div
       className="absolute inset-0 bg-cover bg-center"
       style={{ backgroundImage: `url(${heroBg})` }}
@@ -30,7 +30,7 @@ const Hero = () => (
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="font-accent text-3xl md:text-4xl text-secondary mb-4"
+        className="font-accent text-2xl sm:text-3xl md:text-4xl text-secondary mb-3 sm:mb-4"
       >
         L.M. Ladies Tailor
       </motion.p>
@@ -38,7 +38,7 @@ const Hero = () => (
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="font-heading text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-6 leading-tight"
+        className="font-heading text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-primary-foreground mb-4 sm:mb-6 leading-tight break-words"
       >
         Luxury in Every Stitch
       </motion.h1>
@@ -46,7 +46,7 @@ const Hero = () => (
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6 }}
-        className="text-primary-foreground/80 max-w-2xl mx-auto mb-10 text-lg"
+        className="text-primary-foreground/80 max-w-2xl mx-auto mb-8 sm:mb-10 text-base sm:text-lg"
       >
         4.9 Rated Ladies Tailoring Boutique in Hubli — Where Every Thread Tells a Story
       </motion.p>
@@ -54,35 +54,35 @@ const Hero = () => (
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8 }}
-        className="flex flex-col sm:flex-row items-center justify-center gap-4"
+        className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-none mx-auto"
       >
         <Link
           to="/booking"
-          className="flex items-center gap-2 rounded-full bg-maroon px-8 py-3.5 font-semibold text-primary-foreground shadow-maroon transition-transform hover:scale-105"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-full bg-maroon px-6 sm:px-8 py-3 sm:py-3.5 text-sm sm:text-base font-semibold text-primary-foreground shadow-maroon transition-transform hover:scale-105"
         >
-          <Calendar className="h-4 w-4" /> Book Appointment
+          <Calendar className="h-4 w-4 shrink-0" /> Book Appointment
         </Link>
         <a
           href="tel:+919916562127"
-          className="flex items-center gap-2 rounded-full border-2 border-secondary px-8 py-3 font-semibold text-secondary transition-all hover:bg-secondary hover:text-secondary-foreground"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-full border-2 border-secondary px-6 sm:px-8 py-3 text-sm sm:text-base font-semibold text-secondary transition-all hover:bg-secondary hover:text-secondary-foreground"
         >
-          <Phone className="h-4 w-4" /> Call Now
+          <Phone className="h-4 w-4 shrink-0" /> Call Now
         </a>
         <Link
           to="/gallery"
-          className="flex items-center gap-2 rounded-full border border-primary-foreground/30 px-8 py-3 text-primary-foreground/80 transition-all hover:border-secondary hover:text-secondary"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 rounded-full border border-primary-foreground/30 px-6 sm:px-8 py-3 text-sm sm:text-base text-primary-foreground/80 transition-all hover:border-secondary hover:text-secondary"
         >
-          <Image className="h-4 w-4" /> View Gallery
+          <Image className="h-4 w-4 shrink-0" /> View Gallery
         </Link>
       </motion.div>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2 }}
-        className="mt-12 flex items-center justify-center gap-6 text-sm text-primary-foreground/60"
+        className="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-sm text-primary-foreground/60"
       >
         <span className="flex items-center gap-1">
-          <Star className="h-4 w-4 text-secondary" fill="currentColor" /> 4.9 Google Rating
+          <Star className="h-4 w-4 text-secondary shrink-0" fill="currentColor" /> 4.9 Google Rating
         </span>
         <span className="hidden sm:inline">•</span>
         <span className="hidden sm:inline">160+ Happy Customers</span>
@@ -94,7 +94,7 @@ const Hero = () => (
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 1.5, repeat: Infinity, repeatType: "reverse", duration: 1.5 }}
-      className="absolute bottom-8 left-1/2 -translate-x-1/2"
+      className="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2"
     >
       <ChevronDown className="h-6 w-6 text-secondary" />
     </motion.div>
@@ -106,11 +106,11 @@ const StatItem = ({ end, suffix, label }: { end: number; suffix: string; label: 
   const { ref, inView } = useInView();
   const count = useCountUp(end, 2000, inView);
   return (
-    <div ref={ref} className="text-center">
-      <p className="font-heading text-4xl md:text-5xl font-bold text-maroon">
+    <div ref={ref} className="text-center min-w-0">
+      <p className="font-heading text-2xl sm:text-4xl md:text-5xl font-bold text-maroon">
         {count}{suffix}
       </p>
-      <p className="text-sm text-muted-foreground mt-2">{label}</p>
+      <p className="text-xs sm:text-sm text-muted-foreground mt-1 sm:mt-2 leading-tight">{label}</p>
     </div>
   );
 };
@@ -119,9 +119,9 @@ const StatItem = ({ end, suffix, label }: { end: number; suffix: string; label: 
 const AboutStrip = () => {
   const { ref, inView } = useInView();
   return (
-    <section className="py-24 bg-background">
+    <section className="py-16 md:py-24 bg-background overflow-x-hidden">
       <div ref={ref} className="container mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <div className="grid lg:grid-cols-2 gap-8 md:gap-12 lg:gap-16 items-center">
           <div className={`transition-all duration-700 ${inView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"}`}>
             <img
               src={aboutImg}
@@ -130,17 +130,17 @@ const AboutStrip = () => {
               loading="lazy"
             />
           </div>
-          <div className={`transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}>
+          <div className={`min-w-0 transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}>
             <p className="font-accent text-2xl text-secondary mb-2">Our Story</p>
-            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-6">
+            <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4 sm:mb-6">
               Crafting Confidence Since 2012
             </h2>
-            <p className="text-muted-foreground leading-relaxed mb-8">
+            <p className="text-muted-foreground leading-relaxed mb-8 text-sm sm:text-base">
               At L.M. Ladies Tailor, we believe every woman deserves garments that fit perfectly
               and make her feel extraordinary. With over 14 years of dedication to the art of
               tailoring, we've become Hubli's most trusted name in luxury ladies' fashion.
             </p>
-            <div className="grid grid-cols-3 gap-8 mb-8">
+            <div className="grid grid-cols-3 gap-2 sm:gap-6 md:gap-8 mb-8">
               <StatItem end={4000} suffix="+" label="Outfits Crafted" />
               <StatItem end={160} suffix="+" label="Google Reviews" />
               <StatItem end={14} suffix="+" label="Years Excellence" />
@@ -171,11 +171,11 @@ const services = [
 const ServicesPreview = () => {
   const { ref, inView } = useInView();
   return (
-    <section className="py-24 bg-gradient-blush">
+    <section className="py-16 md:py-24 bg-gradient-blush">
       <div ref={ref} className="container mx-auto px-4">
-        <div className="text-center mb-16">
+        <div className="text-center mb-10 md:mb-16">
           <p className="font-accent text-2xl text-secondary mb-2">What We Offer</p>
-          <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground">
+          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">
             Our Craft, Your Confidence
           </h2>
         </div>
@@ -183,7 +183,7 @@ const ServicesPreview = () => {
           {services.map((service, i) => (
             <div
               key={service.slug}
-              className={`group rounded-2xl border border-border bg-card p-8 shadow-sm transition-all duration-500 hover:shadow-gold hover:-translate-y-1 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+              className={`group rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-sm transition-all duration-500 hover:shadow-gold hover:-translate-y-1 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
                 }`}
               style={{ transitionDelay: `${i * 100}ms` }}
             >
@@ -211,22 +211,22 @@ const ServicesPreview = () => {
 /* ─── Bridal Spotlight ─── */
 const BridalSpotlight = () => (
   <section
-    className="relative py-32 bg-cover bg-center bg-fixed"
+    className="relative py-20 md:py-32 bg-cover bg-center bg-scroll md:bg-fixed overflow-hidden"
     style={{ backgroundImage: `url(${bridalBg})` }}
   >
     <div className="absolute inset-0 bg-midnight/70" />
     <div className="relative z-10 container mx-auto px-4 text-center">
-      <p className="font-accent text-3xl text-secondary mb-4">Bridal Collection</p>
-      <h2 className="font-heading text-4xl md:text-6xl font-bold text-primary-foreground mb-6 max-w-3xl mx-auto">
+      <p className="font-accent text-2xl sm:text-3xl text-secondary mb-3 sm:mb-4">Bridal Collection</p>
+      <h2 className="font-heading text-3xl sm:text-4xl md:text-6xl font-bold text-primary-foreground mb-4 sm:mb-6 max-w-3xl mx-auto leading-tight">
         Bridal Blouses That Tell Your Story
       </h2>
-      <p className="text-primary-foreground/70 max-w-xl mx-auto mb-10 text-lg">
+      <p className="text-primary-foreground/70 max-w-xl mx-auto mb-8 sm:mb-10 text-base sm:text-lg">
         Every bride deserves perfection. Our master artisans create one-of-a-kind
         bridal blouses with intricate handwork, premium fabrics, and timeless designs.
       </p>
       <Link
         to="/gallery?album=bridal"
-        className="inline-flex items-center gap-2 btn-shimmer rounded-full px-10 py-4 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105 text-lg"
+        className="inline-flex items-center justify-center gap-2 btn-shimmer rounded-full px-6 py-3.5 sm:px-10 sm:py-4 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105 text-sm sm:text-lg max-w-full"
       >
         Explore Bridal Collection →
       </Link>
@@ -245,11 +245,11 @@ const usps = [
 const WhyChooseUs = () => {
   const { ref, inView } = useInView();
   return (
-    <section className="py-24 bg-background">
+    <section className="py-16 md:py-24 bg-background">
       <div ref={ref} className="container mx-auto px-4">
-        <div className="text-center mb-16">
+        <div className="text-center mb-10 md:mb-16">
           <p className="font-accent text-2xl text-secondary mb-2">Why Us</p>
-          <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground">
+          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">
             Why Choose L.M. Ladies Tailor
           </h2>
         </div>
@@ -278,15 +278,15 @@ const WhyChooseUs = () => {
 const HomeAppointment = () => {
   const { ref, inView } = useInView();
   return (
-    <section className="py-24 bg-gradient-blush">
+    <section className="py-16 md:py-24 bg-gradient-blush overflow-x-hidden">
       <div ref={ref} className="container mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div className={`transition-all duration-700 ${inView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"}`}>
+        <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+          <div className={`min-w-0 transition-all duration-700 ${inView ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"}`}>
             <p className="font-accent text-2xl text-secondary mb-2">Doorstep Service</p>
-            <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-6">
+            <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4 sm:mb-6">
               We Come to Your Home
             </h2>
-            <p className="text-muted-foreground leading-relaxed mb-8">
+            <p className="text-muted-foreground leading-relaxed mb-8 text-sm sm:text-base">
               No time to visit our shop? No worries! We offer home appointments within Hubli.
               Our expert tailors will visit your home, take precise measurements, and once your
               garments are stitched, we deliver them right to your doorstep — absolutely free!
@@ -301,7 +301,7 @@ const HomeAppointment = () => {
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-maroon">
                     <item.icon className="h-5 w-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold text-foreground">{item.title}</p>
                     <p className="text-sm text-muted-foreground">{item.desc}</p>
                   </div>
@@ -310,13 +310,13 @@ const HomeAppointment = () => {
             </div>
             <Link
               to="/booking"
-              className="inline-flex items-center gap-2 btn-shimmer rounded-full px-8 py-3.5 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 btn-shimmer rounded-full px-6 sm:px-8 py-3.5 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105 text-sm sm:text-base max-w-full"
             >
-              <Home className="h-4 w-4" /> Book Home Appointment
+              <Home className="h-4 w-4 shrink-0" /> Book Home Appointment
             </Link>
           </div>
-          <div className={`transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}>
-            <div className="rounded-2xl bg-card border border-border p-8 shadow-elegant">
+          <div className={`min-w-0 transition-all duration-700 delay-200 ${inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}>
+            <div className="rounded-2xl bg-card border border-border p-5 sm:p-8 shadow-elegant">
               <div className="text-center mb-6">
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-gold text-primary-foreground shadow-gold">
                   <Home className="h-7 w-7" />
@@ -324,20 +324,20 @@ const HomeAppointment = () => {
                 <h3 className="font-heading text-2xl font-bold text-foreground">Available in Hubli</h3>
                 <p className="text-sm text-muted-foreground mt-1">Within city limits</p>
               </div>
-              <div className="space-y-4 text-sm">
-                <div className="flex items-center justify-between rounded-xl bg-maroon/5 px-4 py-3">
+              <div className="space-y-3 sm:space-y-4 text-xs sm:text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-maroon/5 px-3.5 sm:px-4 py-3">
                   <span className="text-muted-foreground">Service Area</span>
                   <span className="font-semibold text-foreground">All of Hubli City</span>
                 </div>
-                <div className="flex items-center justify-between rounded-xl bg-maroon/5 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-maroon/5 px-3.5 sm:px-4 py-3">
                   <span className="text-muted-foreground">Home Visit Fee</span>
                   <span className="font-semibold text-foreground">Visiting Charges Apply</span>
                 </div>
-                <div className="flex items-center justify-between rounded-xl bg-maroon/5 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-maroon/5 px-3.5 sm:px-4 py-3">
                   <span className="text-muted-foreground">Delivery After Stitching</span>
                   <span className="font-semibold text-green-600">Free ✓</span>
                 </div>
-                <div className="flex items-center justify-between rounded-xl bg-maroon/5 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-maroon/5 px-3.5 sm:px-4 py-3">
                   <span className="text-muted-foreground">Confirmation</span>
                   <span className="font-semibold text-foreground">Via Phone Call</span>
                 </div>
@@ -367,21 +367,21 @@ const testimonials = [
 ];
 
 const Testimonials = () => (
-  <section className="py-24 bg-maroon-dark overflow-hidden">
+  <section className="py-16 md:py-24 bg-maroon-dark overflow-hidden">
     <div className="container mx-auto px-4">
-      <div className="text-center mb-16">
+      <div className="text-center mb-10 md:mb-16">
         <p className="font-accent text-2xl text-secondary mb-2">Testimonials</p>
-        <h2 className="font-heading text-4xl md:text-5xl font-bold text-primary-foreground">
+        <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold text-primary-foreground">
           What Our Clients Say
         </h2>
       </div>
     </div>
     <div className="relative w-full overflow-hidden">
-      <div className="flex w-max gap-6 px-4 animate-marquee-rtl">
+      <div className="flex w-max gap-4 sm:gap-6 px-4 animate-marquee-rtl">
         {[...testimonials, ...testimonials].map((t, i) => (
           <div
             key={`${t.name}-${i}`}
-            className="w-[320px] sm:w-[350px] h-[270px] shrink-0 flex flex-col justify-between rounded-2xl border border-primary-foreground/10 bg-primary-foreground/5 p-6 backdrop-blur-sm"
+            className="w-[270px] sm:w-[320px] md:w-[350px] h-[270px] shrink-0 flex flex-col justify-between rounded-2xl border border-primary-foreground/10 bg-primary-foreground/5 p-5 sm:p-6 backdrop-blur-sm"
           >
             <div className="flex flex-col min-h-0 flex-1">
               <div className="flex gap-1 text-secondary mb-3 shrink-0">
@@ -405,21 +405,21 @@ const Testimonials = () => (
 
 /* ─── Booking Teaser ─── */
 const BookingTeaser = () => (
-  <section className="py-24 bg-gradient-blush">
+  <section className="py-16 md:py-24 bg-gradient-blush">
     <div className="container mx-auto px-4 text-center">
       <p className="font-accent text-2xl text-secondary mb-2">Ready?</p>
-      <h2 className="font-heading text-4xl md:text-5xl font-bold text-foreground mb-6">
+      <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4 sm:mb-6">
         Ready for Your Perfect Fit?
       </h2>
-      <p className="text-muted-foreground max-w-lg mx-auto mb-10 text-lg">
+      <p className="text-muted-foreground max-w-lg mx-auto mb-8 sm:mb-10 text-base sm:text-lg">
         Book your appointment today and experience the art of luxury tailoring.
         Walk in with a vision, walk out with confidence.
       </p>
       <Link
         to="/booking"
-        className="inline-flex items-center gap-2 btn-shimmer rounded-full px-10 py-4 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105 text-lg"
+        className="inline-flex items-center justify-center gap-2 btn-shimmer rounded-full px-6 py-3.5 sm:px-10 sm:py-4 font-semibold text-primary-foreground shadow-gold transition-transform hover:scale-105 text-sm sm:text-lg max-w-full"
       >
-        <Calendar className="h-5 w-5" /> Book Your Appointment
+        <Calendar className="h-5 w-5 shrink-0" /> Book Your Appointment
       </Link>
     </div>
   </section>
@@ -427,11 +427,11 @@ const BookingTeaser = () => (
 
 /* ─── Contact Strip ─── */
 const ContactStrip = () => (
-  <section className="py-24 bg-background">
+  <section className="py-16 md:py-24 bg-background">
     <div className="container mx-auto px-4">
-      <div className="grid lg:grid-cols-2 gap-12">
+      <div className="grid lg:grid-cols-2 gap-8 md:gap-12">
         {/* Map */}
-        <div className="rounded-2xl overflow-hidden shadow-elegant h-80 lg:h-auto">
+        <div className="rounded-2xl overflow-hidden shadow-elegant h-64 sm:h-80 lg:h-auto lg:min-h-[380px]">
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3847.5403887069633!2d75.13766357416446!3d15.347192858364398!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb8d729cbc9de9f%3A0xb53f76d755eeecab!2sL.M.%20Ladies%20Tailor!5e0!3m2!1sen!2sin!4v1771958578695!5m2!1sen!2sin"
             className="w-full h-full border-0"
@@ -441,9 +441,9 @@ const ContactStrip = () => (
           />
         </div>
         {/* Info */}
-        <div>
+        <div className="min-w-0">
           <p className="font-accent text-2xl text-secondary mb-2">Visit Us</p>
-          <h2 className="font-heading text-4xl font-bold text-foreground mb-8">
+          <h2 className="font-heading text-3xl sm:text-4xl font-bold text-foreground mb-6 sm:mb-8">
             Find Our Boutique
           </h2>
           <div className="space-y-6">
@@ -451,9 +451,9 @@ const ContactStrip = () => (
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-maroon">
                 <MapPin className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold text-foreground">Address</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground break-words">
                   Near Ganesh Temple, Dajiban Peth, Kamaripeth, New Hubli, Hubballi, Karnataka 580028
                 </p>
               </div>
@@ -462,7 +462,7 @@ const ContactStrip = () => (
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-maroon">
                 <Phone className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold text-foreground">Phone & WhatsApp</p>
                 <a href="tel:+919916562127" className="text-sm text-muted-foreground hover:text-maroon">
                   +91 99165 62127
@@ -473,7 +473,7 @@ const ContactStrip = () => (
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-maroon/10 text-maroon">
                 <Clock className="h-5 w-5" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold text-foreground">Business Hours</p>
                 <p className="text-sm text-muted-foreground">Mon–Sat: 11:00 AM – 9:00 PM</p>
                 <p className="text-sm text-muted-foreground">Sunday: 11:00 AM – 9:00 PM</p>
@@ -482,7 +482,7 @@ const ContactStrip = () => (
           </div>
           <Link
             to="/contact"
-            className="mt-8 inline-flex items-center gap-2 rounded-full border-2 border-maroon px-8 py-3 font-semibold text-maroon transition-all hover:bg-maroon hover:text-primary-foreground"
+            className="mt-8 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border-2 border-maroon px-6 sm:px-8 py-3 font-semibold text-maroon transition-all hover:bg-maroon hover:text-primary-foreground text-sm sm:text-base"
           >
             Get in Touch →
           </Link>
@@ -498,7 +498,7 @@ import { MapPin } from "lucide-react";
 /* ─── Main Page ─── */
 const Index = () => {
   return (
-    <main>
+    <main className="overflow-x-clip">
       <Hero />
       <AboutStrip />
       <ServicesPreview />

@@ -83,7 +83,9 @@ const Navbar = () => {
 
           {/* Mobile Hamburger */}
           <button
-            className="text-primary-foreground lg:hidden"
+            type="button"
+            aria-label="Open menu"
+            className="p-1.5 text-primary-foreground lg:hidden"
             onClick={() => setMobileOpen(true)}
           >
             <Menu className="h-6 w-6" />
@@ -98,15 +100,17 @@ const Navbar = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-gradient-hero flex flex-col items-center justify-center"
+            className="fixed inset-0 z-[60] bg-gradient-hero flex flex-col items-center justify-center overflow-y-auto px-4 py-16"
           >
             <button
+              type="button"
+              aria-label="Close menu"
               onClick={() => setMobileOpen(false)}
-              className="absolute top-6 right-6 text-primary-foreground"
+              className="absolute top-5 right-5 p-1.5 text-primary-foreground"
             >
               <X className="h-7 w-7" />
             </button>
-            <div className="flex flex-col items-center gap-8">
+            <div className="flex flex-col items-center gap-5 sm:gap-8">
               {navLinks.map((link, i) => (
                 <motion.div
                   key={link.path}
@@ -116,7 +120,7 @@ const Navbar = () => {
                 >
                   <Link
                     to={link.path}
-                    className={`font-heading text-3xl transition-colors ${
+                    className={`font-heading text-2xl sm:text-3xl transition-colors ${
                       location.pathname === link.path
                         ? "text-secondary"
                         : "text-primary-foreground/80 hover:text-secondary"
@@ -133,7 +137,7 @@ const Navbar = () => {
               >
                 <Link
                   to="/booking"
-                  className="btn-shimmer mt-4 rounded-full px-8 py-3 text-lg font-semibold text-primary-foreground shadow-gold"
+                  className="btn-shimmer mt-2 sm:mt-4 inline-block rounded-full px-6 py-2.5 sm:px-8 sm:py-3 text-base sm:text-lg font-semibold text-primary-foreground shadow-gold"
                 >
                   Book Appointment
                 </Link>
