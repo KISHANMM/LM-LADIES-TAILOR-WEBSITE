@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Layers, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Layers, ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { apiFetch, getImageUrl } from "@/lib/api";
 
 interface AlbumSummary {
@@ -87,6 +87,14 @@ const Gallery = () => {
   const [loadingAlbums, setLoadingAlbums] = useState(true);
   const [loadingItems, setLoadingItems] = useState(false);
 
+  // Lightbox zoom & pan state
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const pinchStartDistRef = useRef<number | null>(null);
+  const pinchStartZoomRef = useRef(1);
+  const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const lastTapRef = useRef(0);
+
   // Fetch all albums on mount
   useEffect(() => {
     apiFetch<AlbumSummary[]>("/api/albums")
@@ -118,17 +126,24 @@ const Gallery = () => {
       .finally(() => setLoadingItems(false));
   }, [activeAlbum]);
 
+  const resetZoom = useCallback(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, []);
+
   const openLightbox = (item: GalleryItem) => {
     setSelectedItem(item);
     setSlideIndex(0);
     setSlideDirection(0);
+    resetZoom();
   };
 
   const closeLightbox = useCallback(() => {
     setSelectedItem(null);
     setSlideIndex(0);
     setSlideDirection(0);
-  }, []);
+    resetZoom();
+  }, [resetZoom]);
 
   const slides = selectedItem ? getOrderedSlides(selectedItem) : [];
   const hasMultiple = slides.length > 1;
@@ -139,20 +154,96 @@ const Gallery = () => {
     if (slideIndex > 0) {
       setSlideDirection(-1);
       setSlideIndex((prev) => prev - 1);
+      resetZoom();
     }
-  }, [slideIndex]);
+  }, [slideIndex, resetZoom]);
 
   const goNext = useCallback(() => {
     if (slideIndex < slides.length - 1) {
       setSlideDirection(1);
       setSlideIndex((prev) => prev + 1);
+      resetZoom();
     }
-  }, [slideIndex, slides.length]);
+  }, [slideIndex, slides.length, resetZoom]);
 
   const goToSlide = (targetIdx: number) => {
     if (targetIdx === slideIndex) return;
     setSlideDirection(targetIdx > slideIndex ? 1 : -1);
     setSlideIndex(targetIdx);
+    resetZoom();
+  };
+
+  const handleZoomStep = (delta: number) => {
+    setZoom((prev) => {
+      const next = Math.min(4, Math.max(1, Number((prev + delta).toFixed(2))));
+      if (next === 1) setPan({ x: 0, y: 0 });
+      return next;
+    });
+  };
+
+  const toggleDoubleTapZoom = () => {
+    if (zoom > 1) {
+      resetZoom();
+    } else {
+      setZoom(2.5);
+    }
+  };
+
+  const getTouchDistance = (touches: React.TouchList) => {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.hypot(dx, dy);
+  };
+
+  const handleImageTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      pinchStartDistRef.current = getTouchDistance(e.touches);
+      pinchStartZoomRef.current = zoom;
+      panStartRef.current = null;
+    } else if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTapRef.current < 280) {
+        toggleDoubleTapZoom();
+        lastTapRef.current = 0;
+        return;
+      }
+      lastTapRef.current = now;
+      if (zoom > 1) {
+        panStartRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+          panX: pan.x,
+          panY: pan.y,
+        };
+      }
+    }
+  };
+
+  const handleImageTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && pinchStartDistRef.current !== null) {
+      const dist = getTouchDistance(e.touches);
+      const scale = dist / pinchStartDistRef.current;
+      const nextZoom = Math.min(4, Math.max(1, Number((pinchStartZoomRef.current * scale).toFixed(2))));
+      setZoom(nextZoom);
+      if (nextZoom === 1) setPan({ x: 0, y: 0 });
+    } else if (e.touches.length === 1 && zoom > 1 && panStartRef.current) {
+      const dx = e.touches[0].clientX - panStartRef.current.x;
+      const dy = e.touches[0].clientY - panStartRef.current.y;
+      const maxOffset = (zoom - 1) * 220;
+      setPan({
+        x: Math.max(-maxOffset, Math.min(maxOffset, panStartRef.current.panX + dx)),
+        y: Math.max(-maxOffset, Math.min(maxOffset, panStartRef.current.panY + dy)),
+      });
+    }
+  };
+
+  const handleImageTouchEnd = (e: React.TouchEvent) => {
+    if (e.touches.length < 2) {
+      pinchStartDistRef.current = null;
+    }
+    if (e.touches.length === 0) {
+      panStartRef.current = null;
+    }
   };
 
   return (
@@ -342,7 +433,7 @@ const Gallery = () => {
               tabIndex={0}
               ref={(el) => el?.focus()}
             >
-              {/* Top bar: title & close */}
+              {/* Top bar: title, zoom controls & close */}
               <div
                 className="w-full max-w-5xl flex items-center justify-between mb-2 sm:mb-4 px-1"
                 onClick={(e) => e.stopPropagation()}
@@ -354,22 +445,54 @@ const Gallery = () => {
                     </h2>
                   )}
                 </div>
-                <button
-                  aria-label="Close lightbox"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
-                  onClick={closeLightbox}
-                >
-                  <X className="h-5 w-5" />
-                </button>
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <button
+                    aria-label="Zoom out"
+                    disabled={zoom <= 1}
+                    onClick={() => handleZoomStep(-0.5)}
+                    className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-35 transition-colors"
+                  >
+                    <ZoomOut className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </button>
+                  {zoom > 1 && (
+                    <button
+                      aria-label="Reset zoom"
+                      onClick={resetZoom}
+                      className="flex h-9 sm:h-10 px-2.5 items-center gap-1 rounded-full bg-white/15 text-xs font-medium text-white hover:bg-white/25 transition-colors"
+                      title="Reset zoom"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      {zoom.toFixed(1)}x
+                    </button>
+                  )}
+                  <button
+                    aria-label="Zoom in"
+                    disabled={zoom >= 4}
+                    onClick={() => handleZoomStep(0.5)}
+                    className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-35 transition-colors"
+                  >
+                    <ZoomIn className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </button>
+                  <button
+                    aria-label="Close lightbox"
+                    className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+                    onClick={closeLightbox}
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
               </div>
 
               {/* Main image stage */}
               <div
-                className="relative flex-1 w-full max-w-5xl flex items-center justify-center min-h-0"
+                className="relative flex-1 w-full max-w-5xl flex items-center justify-center min-h-0 overflow-hidden touch-none"
                 onClick={(e) => e.stopPropagation()}
+                onTouchStart={handleImageTouchStart}
+                onTouchMove={handleImageTouchMove}
+                onTouchEnd={handleImageTouchEnd}
               >
                 {/* Previous arrow (only when multiple images exist & not on first) */}
-                {hasMultiple && hasPrev && (
+                {hasMultiple && hasPrev && zoom === 1 && (
                   <button
                     onClick={goPrev}
                     className="absolute left-1 sm:left-3 z-20 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/25 transition-all"
@@ -380,7 +503,7 @@ const Gallery = () => {
                 )}
 
                 <AnimatePresence mode="wait" custom={slideDirection}>
-                  <motion.img
+                  <motion.div
                     key={currentSlide.id}
                     custom={slideDirection}
                     variants={slideVariants}
@@ -388,26 +511,37 @@ const Gallery = () => {
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.22, ease: "easeOut" }}
-                    drag={hasMultiple ? "x" : false}
+                    drag={hasMultiple && zoom === 1 ? "x" : false}
                     dragConstraints={{ left: 0, right: 0 }}
                     dragElastic={0.25}
                     onDragEnd={(_, info) => {
-                      if (!hasMultiple) return;
+                      if (!hasMultiple || zoom > 1) return;
                       if (info.offset.x < -50 && hasNext) {
                         goNext();
                       } else if (info.offset.x > 50 && hasPrev) {
                         goPrev();
                       }
                     }}
-                    src={getImageUrl(currentSlide.url)}
-                    alt={selectedItem.title || currentSlide.originalName}
-                    className="max-h-[75vh] sm:max-h-[80vh] max-w-[92vw] sm:max-w-[82vw] rounded-2xl object-contain shadow-2xl touch-pan-y cursor-grab active:cursor-grabbing"
-                    draggable={false}
-                  />
+                    onDoubleClick={toggleDoubleTapZoom}
+                    className="flex items-center justify-center"
+                  >
+                    <img
+                      src={getImageUrl(currentSlide.url)}
+                      alt={selectedItem.title || currentSlide.originalName}
+                      style={{
+                        transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                        transition: pinchStartDistRef.current || panStartRef.current ? "none" : "transform 0.2s ease-out",
+                      }}
+                      className={`max-h-[75vh] sm:max-h-[80vh] max-w-[92vw] sm:max-w-[82vw] rounded-2xl object-contain shadow-2xl ${
+                        zoom > 1 ? "cursor-move" : "cursor-zoom-in"
+                      }`}
+                      draggable={false}
+                    />
+                  </motion.div>
                 </AnimatePresence>
 
                 {/* Next arrow (only when multiple images exist & not on last) */}
-                {hasMultiple && hasNext && (
+                {hasMultiple && hasNext && zoom === 1 && (
                   <button
                     onClick={goNext}
                     className="absolute right-1 sm:right-3 z-20 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm hover:bg-white/25 transition-all"

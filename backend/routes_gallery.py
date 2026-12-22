@@ -631,6 +631,17 @@ def list_album_items(album_id: int, request: Request):
         assembled = _item_to_out(item, request)
         if assembled.imageCount > 0:
             out.append(assembled)
+
+    # If the album has a selected coverPhotoId, place that item at the top
+    cover_photo_id = album.get("coverPhotoId")
+    if cover_photo_id is not None:
+        cover_idx = next(
+            (idx for idx, it in enumerate(out) if any(img.id == cover_photo_id for img in it.images)),
+            None,
+        )
+        if cover_idx is not None and cover_idx > 0:
+            out.insert(0, out.pop(cover_idx))
+
     return out
 
 
