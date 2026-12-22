@@ -14,6 +14,7 @@ db = client[MONGO_DB_NAME]
 # Collections
 users_col = db["users"]
 albums_col = db["albums"]
+gallery_items_col = db["gallery_items"]
 photos_col = db["photos"]
 appointments_col = db["appointments"]
 contacts_col = db["contacts"]
@@ -50,7 +51,10 @@ def seed_admin():
 # Ensure indexes
 users_col.create_index("userName", unique=True)
 albums_col.create_index("id", unique=True)
+gallery_items_col.create_index("id", unique=True)
+gallery_items_col.create_index("albumId")
 photos_col.create_index("id", unique=True)
 photos_col.create_index("albumId")
+photos_col.create_index("itemId")
 appointments_col.create_index("id", unique=True)
 contacts_col.create_index("id", unique=True)

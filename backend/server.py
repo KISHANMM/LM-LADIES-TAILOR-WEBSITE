@@ -14,7 +14,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import HOST, PORT, IMAGE_STORAGE_PROVIDER, IMAGEKIT_PRIVATE_KEY, IMAGEKIT_URL_ENDPOINT
 from database import seed_admin
 from routes_auth import router as auth_router
-from routes_gallery import router as gallery_router, migrate_mongodb_photos_to_imagekit
+from routes_gallery import (
+    router as gallery_router,
+    migrate_mongodb_photos_to_imagekit,
+    migrate_legacy_photos_to_items,
+)
 from routes_appointments import router as appointments_router
 from routes_contact import router as contact_router
 from email_utils import email_status
@@ -74,6 +78,7 @@ def health_check():
 @app.on_event("startup")
 def on_startup():
     seed_admin()
+    migrate_legacy_photos_to_items()
     print(f"✅ Server running at http://{HOST}:{PORT}")
     provider = "ImageKit" if IMAGE_STORAGE_PROVIDER == "imagekit" else "MongoDB"
     print(f"📦 Images stored in {provider}")
